@@ -45,6 +45,7 @@ python experiments/e0_oracle.py    # E0 数据统计与 Oracle passage 上界诊
 python experiments/e1_retrieval.py # E1 检索对比（BM25 / Char-TFIDF / Hybrid / Dense）
 python experiments/e2_main.py      # E2 端到端主对比（5 个主系统，test 集）
 python experiments/e3_ablation.py  # E3 消融实验（去 A*/去校准/去拒答/替换检索基底 + 搜索预算扫描）
+python experiments/e4_calibration.py  # E4 校准与拒答专项（可靠性图/阈值 sweep/风险-覆盖/学习曲线）
 ```
 
 ## 已完成结果概览
@@ -53,7 +54,8 @@ python experiments/e3_ablation.py  # E3 消融实验（去 A*/去校准/去拒�
 - **E1（检索对比，test）**：Char-TFIDF 最优（R@1=0.5081, R@10=0.8324）；等权/加权 RRF 均低于 Char-TFIDF 单独，因此主系统检索基底采用 Char-TFIDF，RRF 作为 E1 发现保留。
 - **E2（端到端主对比，test 185 题）**：BM25+单次匹配 0.2757；Char-TFIDF+单次匹配 0.2919；Char-TFIDF+A* 0.3514；+逻辑回归校准后 ECE 0.5155→0.1182、Brier 0.4988→0.2412；Full（+拒答，阈值 0.3019）Coverage 0.6162、Selective Accuracy 0.3772（不拒答 0.3514）。
 - **E3（消融，test 185 题）**：去 A* 后强制回答准确率 0.3514→0.2919；去校准后 ECE 0.1182→0.5155、Brier 0.2412→0.4988（准确率不变），且 Selective Accuracy 降至 0.3621；去拒答后 Coverage 1.0、Selective Accuracy 0.3514；替换检索基底为 BM25 后强制回答准确率 0.3405。搜索预算扫描显示 depth=2/branching=3 最优（0.3568，差异在置信区间内），默认 depth=3/branching=5/max_nodes=60 在效果与开销间折中。
-- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`。
+- **E4（校准与拒答专项）**：test 上未校准置信度平均 0.8668（过度自信）、ECE=0.5155、Brier=0.4988，逻辑回归校准后平均置信度 0.3548、ECE=0.1182、Brier=0.2412；阈值 sweep 在 dev_threshold 选 t=0.3019（dev Coverage 0.700、SelAcc 0.3393），test 同阈值 Coverage 0.6162、SelAcc 0.3772；学习曲线（dev_threshold 评估）ECE 从 n=10 的 0.2913 收敛到 n=101 的 0.1646（n≥60 后趋平）。图见 `results/figures/e4_*.png`。
+- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`。
 
 ## 说明
 
