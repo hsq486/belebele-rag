@@ -17,11 +17,14 @@ data:
 
 retrieval:
   top_k: 5
+  # 主检索基底：Char-TFIDF（E1 实测最优，字符 n-gram 对低资源语言鲁棒）
+  primary: "char_tfidf"
   char_ngram_range: [3, 5]        # Char-TFIDF 字符 n-gram 范围
   hybrid:
-    method: "rrf"                 # BM25 + Char-TFIDF 的 Reciprocal Rank Fusion
+    method: "rrf"                 # 仅作 E1 对照发现（等权/加权 RRF 均未超过 Char-TFIDF）
     rrf_k: 60
     rrf_top_n: 100
+    rrf_weights: [0.3, 0.7]       # [BM25, Char-TFIDF]
   dense_model: "sentence-transformers/LaBSE"  # 可选对照，不进入主系统
 
 search:

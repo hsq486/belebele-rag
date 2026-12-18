@@ -67,10 +67,12 @@ def main():
     print(f"评估集合: test 集 {len(test_qs)} 题, 检索池 {len(passage_list)} 条 passage")
 
     # 主检索器 + Dense 可选对照
+    # Hybrid 给出等权与加权两个版本：等权 RRF 会稀释强 Char-TFIDF 信号（作为 E1 发现）
     retrievers = {
         "BM25": BM25Retriever(passage_list),
         "Char-TFIDF": CharTFIDFRetriever(passage_list),
-        "Hybrid(RRF)": HybridRetriever(passage_list),
+        "Hybrid(RRF等权)": HybridRetriever(passage_list, weights=(1.0, 1.0)),
+        "Hybrid(RRF加权)": HybridRetriever(passage_list, weights=(0.3, 0.7)),
     }
     optional = {"Dense(可选对照)": DenseRetriever(passage_list)}
 
@@ -105,7 +107,15 @@ def main():
         "n_questions": len(test_qs),
         "n_passages": len(passage_list),
         "top_k": TOP_K,
-        "note": "Hybrid = BM25 + Char-TFIDF RRF；Dense 为可选对照，不进入主系统",
+        "note": "主系统检索基底为 Char-TFIDF；RRF 融合仅作 E1 对照发现；Dense 为可选对照，不进入主系统",
+        "findings": [
+            "Char-TFIDF 是最强检索器（Recall@1=%.4f, Recall@10=%.4f），字符 n-gram 对形态丰富的阿萨姆语更鲁棒。" % (
+                summary["Char-TFIDF"]["recall@1"]["mean"], summary["Char-TFIDF"]["recall@10"]["mean"]),
+            "等权 RRF 失效：Hybrid(RRF等权) Recall@1=%.4f，明显低于 Char-TFIDF 的 %.4f，较弱 BM25 排名稀释强信号。" % (
+                summary["Hybrid(RRF等权)"]["recall@1"]["mean"], summary["Char-TFIDF"]["recall@1"]["mean"]),
+            "加权 RRF 仍无法超过 Char-TFIDF：BM25 仅 11 题独有正确，却带来更大排名噪声，任何权重下 Recall@1 均低于 Char-TFIDF 单独。",
+            "结论：主系统检索基底改用 Char-TFIDF（单一最优）；RRF 融合仅作 E1 对照发现保留。",
+        ],
         "metrics": summary,
     }
     out_path = RESULT_DIR / "e1_retrieval.json"

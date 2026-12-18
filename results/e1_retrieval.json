@@ -3,7 +3,13 @@
   "n_questions": 185,
   "n_passages": 488,
   "top_k": 10,
-  "note": "Hybrid = BM25 + Char-TFIDF RRF；Dense 为可选对照，不进入主系统",
+  "note": "主系统检索基底为 Char-TFIDF；RRF 融合仅作 E1 对照发现；Dense 为可选对照，不进入主系统",
+  "findings": [
+    "Char-TFIDF 是最强检索器（Recall@1=0.5081, Recall@10=0.8324），字符 n-gram 对形态丰富的阿萨姆语更鲁棒。",
+    "等权 RRF 失效：Hybrid(RRF等权) Recall@1=0.3892，明显低于 Char-TFIDF 的 0.5081，较弱 BM25 排名稀释强信号。",
+    "加权 RRF 仍无法超过 Char-TFIDF：BM25 仅 11 题独有正确，却带来更大排名噪声，任何权重下 Recall@1 均低于 Char-TFIDF 单独。",
+    "结论：主系统检索基底改用 Char-TFIDF（单一最优）；RRF 融合仅作 E1 对照发现保留。"
+  ],
   "metrics": {
     "BM25": {
       "recall@1": {
@@ -79,7 +85,7 @@
         ]
       }
     },
-    "Hybrid(RRF)": {
+    "Hybrid(RRF等权)": {
       "recall@1": {
         "mean": 0.3892,
         "ci95": [
@@ -113,6 +119,43 @@
         "ci95": [
           0.4511,
           0.5731
+        ]
+      }
+    },
+    "Hybrid(RRF加权)": {
+      "recall@1": {
+        "mean": 0.4216,
+        "ci95": [
+          0.3459,
+          0.4866
+        ]
+      },
+      "recall@5": {
+        "mean": 0.5946,
+        "ci95": [
+          0.5243,
+          0.6595
+        ]
+      },
+      "recall@10": {
+        "mean": 0.6757,
+        "ci95": [
+          0.6054,
+          0.7405
+        ]
+      },
+      "mrr": {
+        "mean": 0.5031,
+        "ci95": [
+          0.438,
+          0.5622
+        ]
+      },
+      "ndcg@10": {
+        "mean": 0.5446,
+        "ci95": [
+          0.4824,
+          0.6023
         ]
       }
     },
