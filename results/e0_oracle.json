@@ -1,0 +1,111 @@
+{
+  "note": "E0：数据统计与 Oracle passage 上界诊断；Oracle Accuracy 是确定性选项匹配链路的准确率上界（随机基线 0.25）",
+  "total_questions": 900,
+  "total_passages": 488,
+  "splits": {
+    "train": {
+      "n_questions": 534,
+      "n_passages": 293,
+      "correct_option_dist": {
+        "A": 127,
+        "B": 153,
+        "C": 149,
+        "D": 105
+      },
+      "negation_questions": 122,
+      "avg_question_chars": 68.3,
+      "avg_option_chars": 25.0
+    },
+    "dev_calib": {
+      "n_questions": 101,
+      "n_passages": 53,
+      "correct_option_dist": {
+        "A": 23,
+        "B": 34,
+        "C": 19,
+        "D": 25
+      },
+      "negation_questions": 23,
+      "avg_question_chars": 68.7,
+      "avg_option_chars": 25.0
+    },
+    "dev_threshold": {
+      "n_questions": 80,
+      "n_passages": 44,
+      "correct_option_dist": {
+        "A": 17,
+        "B": 16,
+        "C": 24,
+        "D": 23
+      },
+      "negation_questions": 23,
+      "avg_question_chars": 68.3,
+      "avg_option_chars": 26.2
+    },
+    "test": {
+      "n_questions": 185,
+      "n_passages": 98,
+      "correct_option_dist": {
+        "A": 39,
+        "B": 48,
+        "C": 54,
+        "D": 44
+      },
+      "negation_questions": 49,
+      "avg_question_chars": 67.9,
+      "avg_option_chars": 24.2
+    }
+  },
+  "passage_overlap_between_splits": {
+    "train-dev_calib": 0,
+    "train-dev_threshold": 0,
+    "train-test": 0,
+    "dev_calib-dev_threshold": 0,
+    "dev_calib-test": 0,
+    "dev_threshold-test": 0
+  },
+  "oracle": {
+    "dev": {
+      "n_questions": 181,
+      "oracle_accuracy": 0.3923,
+      "ci95": [
+        0.3258,
+        0.4641
+      ],
+      "by_polarity": {
+        "negation": {
+          "n": 46,
+          "acc": 0.4565
+        },
+        "positive": {
+          "n": 135,
+          "acc": 0.3704
+        }
+      }
+    },
+    "test": {
+      "n_questions": 185,
+      "oracle_accuracy": 0.3189,
+      "ci95": [
+        0.2541,
+        0.3838
+      ],
+      "by_polarity": {
+        "negation": {
+          "n": 49,
+          "acc": 0.2245
+        },
+        "positive": {
+          "n": 136,
+          "acc": 0.3529
+        }
+      }
+    }
+  },
+  "findings": [
+    "数据共 900 题 / 488 条唯一 passage，按 passage 分组划分为 train=534、dev_calib=101、dev_threshold=80、test=185。",
+    "各划分间正确 passage 重叠均为 0；平行对齐 900/900。",
+    "test 上 Oracle passage（直接给正确证据）的确定性匹配准确率为 0.3189（95% CI 0.254~0.384），仅略高于随机 0.25。",
+    "说明：无语义推理、无 LLM 的纯字符 n-gram 匹配难以处理同义改写题；但“否定型问题取最不一致选项”的极性规则带来明显增益。"
+  ]
+}

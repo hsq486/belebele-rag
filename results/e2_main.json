@@ -1,0 +1,427 @@
+{
+  "experiment": "E2 端到端主对比",
+  "split": "test",
+  "n_questions": 185,
+  "n_passages": 488,
+  "config": {
+    "top_k": 5,
+    "max_depth": 3,
+    "branching": 5,
+    "max_nodes": 60,
+    "seed": 42,
+    "bootstrap_n": 1000,
+    "retrieval_base": "Char-TFIDF",
+    "matcher": "char 2-4 gram coverage + negation polarity inversion",
+    "llm": false
+  },
+  "systems": [
+    "S1 BM25+单次匹配",
+    "S2 Char-TFIDF+单次匹配",
+    "S3 Char-TFIDF+A*",
+    "S4 Char-TFIDF+A*+校准",
+    "S5 Full(+拒答)"
+  ],
+  "threshold": {
+    "rule": "dev_threshold 上 Coverage>=0.5 时最大化 Selective Accuracy（并列取更高 Coverage）",
+    "threshold": 0.3019145465739198,
+    "dev_coverage": 0.7,
+    "dev_selective_accuracy": 0.3393
+  },
+  "calibration": {
+    "method": "logistic",
+    "features": [
+      "top1_score",
+      "top1_top2_gap",
+      "retrieval_entropy",
+      "path_length",
+      "option_entropy",
+      "option_aggregate_score",
+      "evidence_consistency",
+      "support_count",
+      "conflict_count"
+    ],
+    "n_calib": 101,
+    "calib_positive_rate": 0.3564,
+    "coef": {
+      "top1_score": -0.3829,
+      "top1_top2_gap": 0.5332,
+      "retrieval_entropy": -0.0357,
+      "path_length": -0.0697,
+      "option_entropy": -0.24,
+      "option_aggregate_score": 0.2919,
+      "evidence_consistency": -0.2112,
+      "support_count": -0.15,
+      "conflict_count": 0.2112
+    },
+    "intercept": -0.6198,
+    "avg_predict_ms": 0.442
+  },
+  "metrics": {
+    "S1 BM25+单次匹配": {
+      "accuracy": {
+        "mean": 0.2757,
+        "ci95": [
+          0.2108,
+          0.3405
+        ]
+      },
+      "ece": {
+        "mean": 0.3117,
+        "ci95": [
+          0.255,
+          0.3907
+        ]
+      },
+      "brier": {
+        "mean": 0.3313,
+        "ci95": [
+          0.2904,
+          0.3743
+        ]
+      },
+      "coverage": {
+        "mean": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "selective_accuracy": {
+        "mean": 0.2757,
+        "ci95": [
+          0.2108,
+          0.3405
+        ]
+      },
+      "error_rate": {
+        "mean": 0.7243,
+        "ci95": [
+          0.6595,
+          0.7892
+        ]
+      },
+      "over_rejection_rate": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "avg_time_ms": 2.56,
+      "avg_path_length": 1.0,
+      "avg_node_count": 1.0,
+      "strata_by_top1": {
+        "top1_hit": {
+          "n": 64,
+          "accuracy": 0.3438,
+          "ci95": [
+            0.234,
+            0.4531
+          ]
+        },
+        "top1_miss": {
+          "n": 121,
+          "accuracy": 0.2397,
+          "ci95": [
+            0.1653,
+            0.3223
+          ]
+        }
+      }
+    },
+    "S2 Char-TFIDF+单次匹配": {
+      "accuracy": {
+        "mean": 0.2919,
+        "ci95": [
+          0.2269,
+          0.3622
+        ]
+      },
+      "ece": {
+        "mean": 0.3364,
+        "ci95": [
+          0.2809,
+          0.4133
+        ]
+      },
+      "brier": {
+        "mean": 0.3573,
+        "ci95": [
+          0.3144,
+          0.4013
+        ]
+      },
+      "coverage": {
+        "mean": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "selective_accuracy": {
+        "mean": 0.2919,
+        "ci95": [
+          0.2269,
+          0.3622
+        ]
+      },
+      "error_rate": {
+        "mean": 0.7081,
+        "ci95": [
+          0.6378,
+          0.7731
+        ]
+      },
+      "over_rejection_rate": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "avg_time_ms": 3.32,
+      "avg_path_length": 1.0,
+      "avg_node_count": 1.0,
+      "strata_by_top1": {
+        "top1_hit": {
+          "n": 94,
+          "accuracy": 0.3191,
+          "ci95": [
+            0.2234,
+            0.4043
+          ]
+        },
+        "top1_miss": {
+          "n": 91,
+          "accuracy": 0.2637,
+          "ci95": [
+            0.1648,
+            0.3626
+          ]
+        }
+      }
+    },
+    "S3 Char-TFIDF+A*": {
+      "accuracy": {
+        "mean": 0.3514,
+        "ci95": [
+          0.2811,
+          0.4216
+        ]
+      },
+      "ece": {
+        "mean": 0.5155,
+        "ci95": [
+          0.4438,
+          0.5887
+        ]
+      },
+      "brier": {
+        "mean": 0.4988,
+        "ci95": [
+          0.4415,
+          0.5538
+        ]
+      },
+      "coverage": {
+        "mean": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "selective_accuracy": {
+        "mean": 0.3514,
+        "ci95": [
+          0.2811,
+          0.4216
+        ]
+      },
+      "error_rate": {
+        "mean": 0.6486,
+        "ci95": [
+          0.5784,
+          0.7189
+        ]
+      },
+      "over_rejection_rate": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "avg_time_ms": 31.44,
+      "avg_path_length": 1.816,
+      "avg_node_count": 59.0,
+      "strata_by_top1": {
+        "top1_hit": {
+          "n": 94,
+          "accuracy": 0.3617,
+          "ci95": [
+            0.266,
+            0.4574
+          ]
+        },
+        "top1_miss": {
+          "n": 91,
+          "accuracy": 0.3407,
+          "ci95": [
+            0.2527,
+            0.4396
+          ]
+        }
+      }
+    },
+    "S4 Char-TFIDF+A*+校准": {
+      "accuracy": {
+        "mean": 0.3514,
+        "ci95": [
+          0.2811,
+          0.4216
+        ]
+      },
+      "ece": {
+        "mean": 0.1182,
+        "ci95": [
+          0.0677,
+          0.1921
+        ]
+      },
+      "brier": {
+        "mean": 0.2412,
+        "ci95": [
+          0.2163,
+          0.268
+        ]
+      },
+      "coverage": {
+        "mean": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "selective_accuracy": {
+        "mean": 0.3514,
+        "ci95": [
+          0.2811,
+          0.4216
+        ]
+      },
+      "error_rate": {
+        "mean": 0.6486,
+        "ci95": [
+          0.5784,
+          0.7189
+        ]
+      },
+      "over_rejection_rate": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "avg_time_ms": 31.88,
+      "avg_path_length": 1.816,
+      "avg_node_count": 59.0,
+      "strata_by_top1": {
+        "top1_hit": {
+          "n": 94,
+          "accuracy": 0.3617,
+          "ci95": [
+            0.266,
+            0.4574
+          ]
+        },
+        "top1_miss": {
+          "n": 91,
+          "accuracy": 0.3407,
+          "ci95": [
+            0.2527,
+            0.4396
+          ]
+        }
+      }
+    },
+    "S5 Full(+拒答)": {
+      "accuracy": {
+        "mean": 0.2324,
+        "ci95": [
+          0.173,
+          0.2973
+        ]
+      },
+      "ece": {
+        "mean": 0.1182,
+        "ci95": [
+          0.0677,
+          0.1921
+        ]
+      },
+      "brier": {
+        "mean": 0.2412,
+        "ci95": [
+          0.2163,
+          0.268
+        ]
+      },
+      "coverage": {
+        "mean": 0.6162,
+        "ci95": [
+          0.5405,
+          0.6919
+        ]
+      },
+      "selective_accuracy": {
+        "mean": 0.3772,
+        "ci95": [
+          0.2846,
+          0.469
+        ]
+      },
+      "error_rate": {
+        "mean": 0.3838,
+        "ci95": [
+          0.3188,
+          0.4595
+        ]
+      },
+      "over_rejection_rate": {
+        "mean": 0.3385,
+        "ci95": [
+          0.2272,
+          0.4577
+        ]
+      },
+      "avg_time_ms": 31.88,
+      "avg_path_length": 1.816,
+      "avg_node_count": 59.0,
+      "strata_by_top1": {
+        "top1_hit": {
+          "n": 94,
+          "accuracy": 0.3617,
+          "ci95": [
+            0.266,
+            0.4574
+          ]
+        },
+        "top1_miss": {
+          "n": 91,
+          "accuracy": 0.3407,
+          "ci95": [
+            0.2527,
+            0.4396
+          ]
+        }
+      }
+    }
+  },
+  "findings": [
+    "单次匹配基线：BM25 准确率 0.2757，Char-TFIDF 准确率 0.2919（随机基线 0.25），Char-TFIDF 检索更强。",
+    "A* 路径搜索：Char-TFIDF+A* 准确率 0.3514（较单次匹配 +0.0595），路径搜索在检索 top-5 证据上带来增益。",
+    "逻辑回归校准：答案准确率不变（0.3514），ECE 由 0.5155 降为 0.1182、Brier 由 0.4988 降为 0.2412。",
+    "Full 拒答（阈值 0.3019）：Coverage 0.6162，Selective Accuracy 0.3772（高于不拒答的 0.3514），拒答率 0.3838，错误率 0.3838，Over-rejection 0.3385。"
+  ]
+}

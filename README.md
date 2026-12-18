@@ -1,6 +1,6 @@
 # 面向低资源语言的轻量检索增强推理系统
 
-基于 Belebele 阿萨姆语（`asm_Beng`）平行评测的**检索增强四选一问答系统**，采用**轻量判别式**路线：BM25 / 字符 n-gram TF-IDF / RRF 混合检索 + 轻量 A* 路径搜索（非 LLM 启发式）+ 小样本逻辑回归校准 + 拒答与证据引用。**纯 CPU、零 API、零 LLM、零 GPU**，为课程论文（主线 C）提供可复现、可评估的完整闭环。
+基于 Belebele 阿萨姆语（`asm_Beng`）平行评测的**检索增强四选一问答系统**，采用**轻量判别式**路线：以 Char-TFIDF（BM25 / RRF 作为 E1 对照）检索证据池 + 轻量 A* 路径搜索（非 LLM 启发式，选项—证据字符 n-gram 匹配 + 否定型问题极性反转）+ 小样本逻辑回归校准 + 阈值拒答与证据引用。**纯 CPU、零 API、零 LLM、零 GPU**，为课程论文（主线 C）提供可复现、可评估的完整闭环。
 
 ## 项目结构
 
@@ -41,8 +41,17 @@ python scripts/prepare_data.py      # 加载校验、去重、按 passage 划分
 ## 运行实验
 
 ```bash
-python experiments/e1_retrieval.py  # E1 检索对比（BM25 / Char-TFIDF / Hybrid / Dense）
+python experiments/e0_oracle.py    # E0 数据统计与 Oracle passage 上界诊断
+python experiments/e1_retrieval.py # E1 检索对比（BM25 / Char-TFIDF / Hybrid / Dense）
+python experiments/e2_main.py      # E2 端到端主对比（5 个主系统，test 集）
 ```
+
+## 已完成结果概览
+
+- **E0（数据统计与上界）**：900 题 / 488 条唯一 passage，划分无 passage 重叠；test 上 Oracle passage 确定性匹配准确率约 0.319（随机 0.25），说明纯字符匹配链路上界有限，需要校准与拒答兜底。
+- **E1（检索对比，test）**：Char-TFIDF 最优（R@1=0.5081, R@10=0.8324）；等权/加权 RRF 均低于 Char-TFIDF 单独，因此主系统检索基底采用 Char-TFIDF，RRF 作为 E1 发现保留。
+- **E2（端到端主对比，test 185 题）**：BM25+单次匹配 0.2757；Char-TFIDF+单次匹配 0.2919；Char-TFIDF+A* 0.3514；+逻辑回归校准后 ECE 0.5155→0.1182、Brier 0.4988→0.2412；Full（+拒答，阈值 0.3019）Coverage 0.6162、Selective Accuracy 0.3772（不拒答 0.3514）。
+- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`。
 
 ## 说明
 

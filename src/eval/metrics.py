@@ -32,3 +32,33 @@ def bootstrap_ci(values, n=1000, seed=42, alpha=0.05):
                       for _ in range(n)])
     lo, hi = np.percentile(means, [100 * alpha / 2, 100 * (1 - alpha / 2)])
     return float(lo), float(hi)
+
+
+def ece(confidences, labels, n_bins=10):
+    """期望校准误差 ECE：置信度分箱后 |平均置信度 - 平均准确率| 的加权和。"""
+    conf = np.asarray(confidences, dtype=float)
+    y = np.asarray(labels, dtype=float)
+    n = len(conf)
+    if n == 0:
+        return 0.0
+    bins = np.linspace(0.0, 1.0, n_bins + 1)
+    err = 0.0
+    for i in range(n_bins):
+        lo, hi = bins[i], bins[i + 1]
+        if i == n_bins - 1:
+            mask = (conf >= lo) & (conf <= hi)
+        else:
+            mask = (conf >= lo) & (conf < hi)
+        if mask.sum() == 0:
+            continue
+        err += (mask.sum() / n) * abs(conf[mask].mean() - y[mask].mean())
+    return float(err)
+
+
+def brier(confidences, labels):
+    """Brier 分数：置信度与正确性指示的均方误差。"""
+    conf = np.asarray(confidences, dtype=float)
+    y = np.asarray(labels, dtype=float)
+    if len(conf) == 0:
+        return 0.0
+    return float(np.mean((conf - y) ** 2))

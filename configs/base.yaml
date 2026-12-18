@@ -31,6 +31,7 @@ search:
   algorithm: "astar"              # 轻量 A*，非 LLM 启发式
   max_depth: 3
   branching: 5
+  max_nodes: 60
 
 calibration:
   method: "logistic"              # 小样本逻辑回归校准
