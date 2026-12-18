@@ -76,7 +76,7 @@ def section_title(num, title, sub=""):
     return (
         f'<div style="{SECTION}">'
         f'<span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#2563eb;">STEP {num}</span>'
-        f'<div style="font-size:18px;font-weight:700;">{esc(title)}</div>'
+        f'<div style="font-size:18px;font-weight:700;color:#1e293b !important;">{esc(title)}</div>'
         + (f'<div style="font-size:13px;color:#475569;margin-top:2px;">{sub}</div>' if sub else "")
         + "</div>"
     )
@@ -419,12 +419,12 @@ def build_demo():
     hero = (
         '<div style="padding:18px 22px;border-radius:14px;background:linear-gradient(120deg,#0f172a,#1e3a8a);'
         'color:#f8fafc;margin-bottom:6px;">'
-        '<div style="font-size:24px;font-weight:800;letter-spacing:0.5px;">面向低资源语言的轻量检索增强推理系统</div>'
+        '<div style="font-size:24px;font-weight:800;letter-spacing:0.5px;color:#f8fafc !important;">面向低资源语言的轻量检索增强推理系统</div>'
         '<div style="font-size:14px;color:#cbd5e1;margin-top:4px;">Belebele 阿萨姆语（asm_Beng）四选一问答 · 单页完整闭环 DEMO</div>'
         '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">'
         + "".join(
             f'<span style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.12);'
-            f'border:1px solid rgba(255,255,255,0.25);font-size:12.5px;">{esc(x)}</span>'
+            f'border:1px solid rgba(255,255,255,0.25);font-size:12.5px;color:#e2e8f0 !important;">{esc(x)}</span>'
             for x in [
                 "Char-TFIDF 检索", "轻量 A* 路径搜索（非 LLM 启发式）",
                 "小样本逻辑回归校准", "阈值拒答与证据引用",
@@ -479,7 +479,8 @@ def build_demo():
             "简化路径树 + 路径节点表（深度、动作、passage ID、启发式 f、证据句），并显示路径长度与扩展节点数"))
         path_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示路径。</div>')
         path_df = gr.Dataframe(headers=PATH_COLS, value=pd.DataFrame(columns=PATH_COLS),
-                               interactive=False, wrap=True)
+                               interactive=False, wrap=True,
+                               column_widths=["7%", "6%", "8%", "18%", "12%", "10%", "39%"])
 
         gr.HTML(section_title(
             "4", "校准与决策区",
@@ -491,7 +492,8 @@ def build_demo():
                 calibration_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示校准信息。</div>')
         with gr.Accordion("查看 9 维校准特征明细（不泄漏标签）", open=False):
             features_df = gr.Dataframe(headers=FEAT_COLS, value=pd.DataFrame(columns=FEAT_COLS),
-                                       interactive=False, wrap=True)
+                                       interactive=False, wrap=True,
+                                       column_widths=["60%", "40%"])
 
         gr.HTML(section_title(
             "5", "引用与风险区",
