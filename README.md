@@ -48,6 +48,7 @@ python experiments/e3_ablation.py  # E3 消融实验（去 A*/去校准/去拒�
 python experiments/e4_calibration.py  # E4 校准与拒答专项（可靠性图/阈值 sweep/风险-覆盖/学习曲线）
 python experiments/e5_review.py       # E5 50 题人工错误审查（分层抽样，导出审查表 CSV/JSON）
 python experiments/e6_efficiency.py   # E6 效率统计（分阶段耗时/缓存命中/健壮性检查）
+python experiments/e7_robustness.py   # E7 可选鲁棒性小测（正确段落挤出 top-k / 错误证据注入）
 python experiments/proto_ranker.py    # 探索性原型（仅 dev 验证）：train 拟合轻量选项打分器
 ```
 
@@ -76,7 +77,8 @@ python frontend/app.py
 - **E5（50 题人工审查）**：按系统行为分层抽 50 题（seed=42），正确段落进 top-5 为 39/50；错误类型：evidence_mismatch 16、correct 12、abstain_appropriate 13、abstain_overcautious 6、retrieval_miss 3、polarity_error 0；19 题错误回答中 16 题是正确段落已检索到但选项—证据匹配失败。审查表见 `results/e5_review.csv`（标注源 `results/e5_manual_labels.json`），详情见 `results/e5_review.json`。
 - **探索性原型（附录/未来工作，未切换主系统）**：用 train 534 题训练选项级逻辑回归/GBDT 打分器（17 维字符/IDF/句级/数值/长度特征，仅在 dev 验证，未触碰 test）。最佳逻辑回归 dev=0.3481，与现有 A* 在 dev 上的 0.3481 持平，远低于预设切换门槛 0.45；GBDT 过拟合（train 0.985 / dev 0.309）。结论：保留现有主系统，将该原型作为“学习型选项打分器收益有限”的探索性发现。见 `results/proto_ranker_dev.json`。
 - **E6（效率统计与 DEMO）**：test 185 题冷启动平均 29.87 ms/题（中位 29.85、P95 39.04，吞吐约 33.5 题/秒）；分阶段：检索 1.75 ms、A* 27.53 ms、特征 0.031 ms、校准 0.470 ms、决策 0.003 ms；平均路径长 1.82、扩展节点 59.0。二次相同输入缓存命中 185/185、热缓存中位 0.075 ms（约 398 倍加速）；同问题不同选项时检索缓存 20/20 命中；健壮性检查 6/6 通过；系统加载（建索引+校准+选阈值）约 6.0 s。Gradio 前端见 `frontend/app.py`，结果见 `results/e6_efficiency.json`。
-- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`、`results/e5_review.json`、`results/e6_efficiency.json`。
+- **E7（可选鲁棒性小测，test 185 题，校准器/阈值不变）**：clean 错误率 0.3838、拒答率 0.3838、SelAcc 0.3772；正确段落挤出 top-k（gold_out，137 题证据被改）拒答率升至 0.5514、错误率降至 0.2973、强制准确率 0.3514→0.2595；非证据段落替换 top-1（wrong_top1，94 题被改）拒答率 0.6703、错误率 0.2162；对抗性错误证据注入（adversarial，185 题）错误率飙升至 0.7946、拒答率仅 0.0811（非否定题错误率 0.9265，否定题 0.4286）。误拒率（扰动后拒答且 clean 曾答对）：gold_out 0.3721、wrong_top1 0.4884、adversarial 0.0000。结果见 `results/e7_robustness.json`。
+- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`、`results/e5_review.json`、`results/e6_efficiency.json`、`results/e7_robustness.json`。
 
 ## 说明
 

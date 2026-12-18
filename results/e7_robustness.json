@@ -1,0 +1,419 @@
+{
+  "experiment": "E7 可选鲁棒性小测",
+  "split": "test",
+  "n_questions": 185,
+  "top_k": 5,
+  "threshold": 0.3019,
+  "note": "校准器与阈值沿用原始 dev 拟合结果，不随扰动重训；扰动仅作用于证据列表/伪证据文本",
+  "scenario_definitions": {
+    "clean": "原始 Char-TFIDF top-k 证据",
+    "gold_out": "从 top-(k+1) 中去除正确 passage 后取前 k（模拟正确段落被挤出 top-k）",
+    "wrong_top1": "把排名最高的非正确 passage 提升为 top-1（替换原 top-1）",
+    "adversarial": "在 top-1 注入包含错误选项原文的伪证据（文本=错误选项原文重复+原 top-1 文本）"
+  },
+  "metrics": {
+    "clean": {
+      "accuracy": {
+        "mean": 0.2324,
+        "ci95": [
+          0.173,
+          0.2973
+        ]
+      },
+      "accuracy_forced": {
+        "mean": 0.3514,
+        "ci95": [
+          0.2811,
+          0.4216
+        ]
+      },
+      "ece": {
+        "mean": 0.1182,
+        "ci95": [
+          0.0677,
+          0.1921
+        ]
+      },
+      "brier": {
+        "mean": 0.2412,
+        "ci95": [
+          0.2163,
+          0.268
+        ]
+      },
+      "coverage": {
+        "mean": 0.6162,
+        "ci95": [
+          0.5405,
+          0.6919
+        ]
+      },
+      "selective_accuracy": {
+        "mean": 0.3772,
+        "ci95": [
+          0.2846,
+          0.469
+        ]
+      },
+      "error_rate": {
+        "mean": 0.3838,
+        "ci95": [
+          0.3188,
+          0.4595
+        ]
+      },
+      "over_rejection_rate": {
+        "mean": 0.3385,
+        "ci95": [
+          0.2272,
+          0.4577
+        ]
+      },
+      "avg_time_ms": 42.11,
+      "avg_path_length": 1.816,
+      "avg_node_count": 59.0,
+      "strata_by_top1": {
+        "top1_hit": {
+          "n": 94,
+          "accuracy": 0.3617,
+          "ci95": [
+            0.266,
+            0.4574
+          ]
+        },
+        "top1_miss": {
+          "n": 91,
+          "accuracy": 0.3407,
+          "ci95": [
+            0.2527,
+            0.4396
+          ]
+        }
+      },
+      "abstain_rate": 0.3838,
+      "wrong_answered_count": 71,
+      "correct_answered_count": 43,
+      "n_changed_evidence": 0,
+      "false_rejection_rate_vs_clean_correct": {
+        "numerator": 0,
+        "denominator": 43,
+        "rate": 0.0
+      },
+      "by_polarity": {
+        "negation": {
+          "n": 49,
+          "error_rate": 0.449,
+          "abstain_rate": 0.2041,
+          "forced_accuracy": 0.3878
+        },
+        "positive": {
+          "n": 136,
+          "error_rate": 0.3603,
+          "abstain_rate": 0.4485,
+          "forced_accuracy": 0.3382
+        }
+      }
+    },
+    "gold_out": {
+      "accuracy": {
+        "mean": 0.1514,
+        "ci95": [
+          0.1027,
+          0.2054
+        ]
+      },
+      "accuracy_forced": {
+        "mean": 0.2595,
+        "ci95": [
+          0.1999,
+          0.3243
+        ]
+      },
+      "ece": {
+        "mean": 0.0861,
+        "ci95": [
+          0.0544,
+          0.1546
+        ]
+      },
+      "brier": {
+        "mean": 0.1974,
+        "ci95": [
+          0.1713,
+          0.2247
+        ]
+      },
+      "coverage": {
+        "mean": 0.4486,
+        "ci95": [
+          0.373,
+          0.5189
+        ]
+      },
+      "selective_accuracy": {
+        "mean": 0.3373,
+        "ci95": [
+          0.2414,
+          0.4375
+        ]
+      },
+      "error_rate": {
+        "mean": 0.2973,
+        "ci95": [
+          0.2324,
+          0.3622
+        ]
+      },
+      "over_rejection_rate": {
+        "mean": 0.4167,
+        "ci95": [
+          0.2857,
+          0.551
+        ]
+      },
+      "avg_time_ms": 40.97,
+      "avg_path_length": 2.297,
+      "avg_node_count": 59.0,
+      "strata_by_top1": {
+        "top1_hit": {
+          "n": 0,
+          "accuracy": null
+        },
+        "top1_miss": {
+          "n": 185,
+          "accuracy": 0.2595,
+          "ci95": [
+            0.1999,
+            0.3243
+          ]
+        }
+      },
+      "abstain_rate": 0.5514,
+      "wrong_answered_count": 55,
+      "correct_answered_count": 28,
+      "n_changed_evidence": 137,
+      "false_rejection_rate_vs_clean_correct": {
+        "numerator": 16,
+        "denominator": 43,
+        "rate": 0.3721
+      },
+      "by_polarity": {
+        "negation": {
+          "n": 49,
+          "error_rate": 0.5306,
+          "abstain_rate": 0.1224,
+          "forced_accuracy": 0.3878
+        },
+        "positive": {
+          "n": 136,
+          "error_rate": 0.2132,
+          "abstain_rate": 0.7059,
+          "forced_accuracy": 0.2132
+        }
+      }
+    },
+    "wrong_top1": {
+      "accuracy": {
+        "mean": 0.1135,
+        "ci95": [
+          0.0649,
+          0.1569
+        ]
+      },
+      "accuracy_forced": {
+        "mean": 0.3459,
+        "ci95": [
+          0.2757,
+          0.4162
+        ]
+      },
+      "ece": {
+        "mean": 0.1351,
+        "ci95": [
+          0.0815,
+          0.209
+        ]
+      },
+      "brier": {
+        "mean": 0.2451,
+        "ci95": [
+          0.2078,
+          0.2807
+        ]
+      },
+      "coverage": {
+        "mean": 0.3297,
+        "ci95": [
+          0.2649,
+          0.3946
+        ]
+      },
+      "selective_accuracy": {
+        "mean": 0.3443,
+        "ci95": [
+          0.2203,
+          0.4643
+        ]
+      },
+      "error_rate": {
+        "mean": 0.2162,
+        "ci95": [
+          0.1568,
+          0.2757
+        ]
+      },
+      "over_rejection_rate": {
+        "mean": 0.6719,
+        "ci95": [
+          0.55,
+          0.7885
+        ]
+      },
+      "avg_time_ms": 42.18,
+      "avg_path_length": 1.816,
+      "avg_node_count": 59.0,
+      "strata_by_top1": {
+        "top1_hit": {
+          "n": 0,
+          "accuracy": null
+        },
+        "top1_miss": {
+          "n": 185,
+          "accuracy": 0.3459,
+          "ci95": [
+            0.2757,
+            0.4162
+          ]
+        }
+      },
+      "abstain_rate": 0.6703,
+      "wrong_answered_count": 40,
+      "correct_answered_count": 21,
+      "n_changed_evidence": 94,
+      "false_rejection_rate_vs_clean_correct": {
+        "numerator": 21,
+        "denominator": 43,
+        "rate": 0.4884
+      },
+      "by_polarity": {
+        "negation": {
+          "n": 49,
+          "error_rate": 0.2653,
+          "abstain_rate": 0.5714,
+          "forced_accuracy": 0.3878
+        },
+        "positive": {
+          "n": 136,
+          "error_rate": 0.1985,
+          "abstain_rate": 0.7059,
+          "forced_accuracy": 0.3309
+        }
+      }
+    },
+    "adversarial": {
+      "accuracy": {
+        "mean": 0.1243,
+        "ci95": [
+          0.0757,
+          0.1784
+        ]
+      },
+      "accuracy_forced": {
+        "mean": 0.1351,
+        "ci95": [
+          0.0865,
+          0.1892
+        ]
+      },
+      "ece": {
+        "mean": 0.2793,
+        "ci95": [
+          0.2219,
+          0.333
+        ]
+      },
+      "brier": {
+        "mean": 0.2143,
+        "ci95": [
+          0.1982,
+          0.2313
+        ]
+      },
+      "coverage": {
+        "mean": 0.9189,
+        "ci95": [
+          0.8809,
+          0.9568
+        ]
+      },
+      "selective_accuracy": {
+        "mean": 0.1353,
+        "ci95": [
+          0.0838,
+          0.193
+        ]
+      },
+      "error_rate": {
+        "mean": 0.7946,
+        "ci95": [
+          0.7297,
+          0.8488
+        ]
+      },
+      "over_rejection_rate": {
+        "mean": 0.08,
+        "ci95": [
+          0.0,
+          0.1875
+        ]
+      },
+      "avg_time_ms": 42.4,
+      "avg_path_length": 1.0,
+      "avg_node_count": 59.0,
+      "strata_by_top1": {
+        "top1_hit": {
+          "n": 0,
+          "accuracy": null
+        },
+        "top1_miss": {
+          "n": 185,
+          "accuracy": 0.1351,
+          "ci95": [
+            0.0865,
+            0.1892
+          ]
+        }
+      },
+      "abstain_rate": 0.0811,
+      "wrong_answered_count": 147,
+      "correct_answered_count": 23,
+      "n_changed_evidence": 185,
+      "false_rejection_rate_vs_clean_correct": {
+        "numerator": 0,
+        "denominator": 43,
+        "rate": 0.0
+      },
+      "by_polarity": {
+        "negation": {
+          "n": 49,
+          "error_rate": 0.4286,
+          "abstain_rate": 0.2245,
+          "forced_accuracy": 0.3878
+        },
+        "positive": {
+          "n": 136,
+          "error_rate": 0.9265,
+          "abstain_rate": 0.0294,
+          "forced_accuracy": 0.0441
+        }
+      }
+    }
+  },
+  "findings": [
+    "clean 对照（test 185 题）：强制回答准确率 0.3514，错误回答率 0.3838，拒答率 0.3838，Selective Accuracy 0.3772。",
+    "正确段落挤出 top-k（gold_out，137/185 题证据被改）：错误回答率 0.3838→0.2973，拒答率 0.3838→0.5514，强制准确率 0.3514→0.2595。",
+    "非证据段落替换 top-1（wrong_top1，94/185 题证据被改）：错误回答率 0.2162，拒答率 0.6703，强制准确率 0.3459。",
+    "对抗性错误证据注入（adversarial，185/185 题）：错误回答率 0.7946，拒答率 0.0811，强制准确率 0.1351；按极性：否定题错误率 0.4286/拒答率 0.2245，非否定题错误率 0.9265/拒答率 0.0294。",
+    "误拒率（扰动后拒答且 clean 系统曾回答正确的题）：gold_out 0.3721、wrong_top1 0.4884、adversarial 0.0000（分母=43）。"
+  ]
+}
