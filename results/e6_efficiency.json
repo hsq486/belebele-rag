@@ -1,0 +1,165 @@
+{
+  "experiment": "E6 系统效率统计与健壮性检查",
+  "split": "test",
+  "n_questions": 185,
+  "config": {
+    "top_k": 5,
+    "max_depth": 3,
+    "branching": 5,
+    "max_nodes": 60,
+    "retrieval_base": "Char-TFIDF",
+    "llm": false
+  },
+  "load_ms": 6025.5,
+  "cold_timings_ms": {
+    "retrieval": {
+      "mean": 1.748,
+      "median": 1.669,
+      "p95": 2.362,
+      "max": 3.621
+    },
+    "search": {
+      "mean": 27.534,
+      "median": 27.447,
+      "p95": 36.371,
+      "max": 41.16
+    },
+    "features": {
+      "mean": 0.031,
+      "median": 0.026,
+      "p95": 0.039,
+      "max": 0.299
+    },
+    "calibration": {
+      "mean": 0.47,
+      "median": 0.433,
+      "p95": 0.685,
+      "max": 1.27
+    },
+    "decision": {
+      "mean": 0.003,
+      "median": 0.003,
+      "p95": 0.004,
+      "max": 0.006
+    },
+    "total": {
+      "mean": 29.872,
+      "median": 29.852,
+      "p95": 39.041,
+      "max": 44.247
+    }
+  },
+  "node_and_path": {
+    "avg_node_count": 59.0,
+    "avg_path_length": 1.816,
+    "path_length_distribution": {
+      "1": 102,
+      "2": 15,
+      "3": 68
+    }
+  },
+  "cache": {
+    "after_cold_pass": {
+      "answer_lookups": 185,
+      "answer_hits": 0,
+      "retrieval_lookups": 185,
+      "retrieval_hits": 0,
+      "answer_hit_rate": 0.0,
+      "retrieval_hit_rate": 0.0
+    },
+    "after_warm_pass": {
+      "answer_lookups": 370,
+      "answer_hits": 185,
+      "retrieval_lookups": 185,
+      "retrieval_hits": 0,
+      "answer_hit_rate": 0.5,
+      "retrieval_hit_rate": 0.0
+    },
+    "warm_latency_ms": {
+      "mean": 0.077,
+      "median": 0.075,
+      "p95": 0.094,
+      "max": 0.173
+    },
+    "warm_requests": 185,
+    "warm_cache_hits": 185,
+    "partial_cache_scenario": {
+      "n_requests": 20,
+      "description": "test 前 20 题同问题、选项顺序反转：答案缓存应未命中，检索缓存应命中",
+      "retrieval_cache_hits": 20,
+      "answer_cache_hits": 0,
+      "latency_ms": {
+        "mean": 28.789,
+        "median": 28.475,
+        "p95": 36.125,
+        "max": 37.407
+      }
+    }
+  },
+  "throughput_q_per_s": 33.48,
+  "robustness": [
+    {
+      "case": "空问题",
+      "expected_ok": false,
+      "ok": false,
+      "passed": true,
+      "detail": "问题不能为空，请输入阿萨姆语问题文本（或先载入示例）。"
+    },
+    {
+      "case": "仅 2 个选项",
+      "expected_ok": false,
+      "ok": false,
+      "passed": true,
+      "detail": "需要提供 4 个选项（A/B/C/D）。"
+    },
+    {
+      "case": "存在空选项",
+      "expected_ok": false,
+      "ok": false,
+      "passed": true,
+      "detail": "四个选项均不能为空。"
+    },
+    {
+      "case": "越界阿萨姆文本 + 拉丁选项",
+      "expected_ok": true,
+      "ok": true,
+      "passed": true,
+      "detail": {
+        "abstain": true,
+        "selected_option": null,
+        "confidence": 0.2987
+      }
+    },
+    {
+      "case": "纯标点问题",
+      "expected_ok": true,
+      "ok": true,
+      "passed": true,
+      "detail": {
+        "abstain": false,
+        "selected_option": "A",
+        "confidence": 0.6413
+      }
+    },
+    {
+      "case": "仅检索缓存场景（同问题不同选项）",
+      "expected_ok": true,
+      "ok": true,
+      "passed": true,
+      "detail": {
+        "abstain": true,
+        "selected_option": null,
+        "confidence": 0.2763
+      }
+    }
+  ],
+  "robustness_all_passed": true,
+  "findings": [
+    "冷启动测试（test 185 题，纯 CPU）：端到端平均 29.87 ms/题（中位 29.85 ms，P95 39.04 ms），吞吐约 33.5 题/秒。",
+    "分阶段平均耗时：检索 1.75 ms、A* 搜索 27.53 ms、特征 0.031 ms、校准 0.470 ms、决策 0.0030 ms；A* 占主要耗时但仍在数十毫秒级。",
+    "路径与节点：平均路径长度 1.82、平均扩展节点数 59.0（预算 max_depth=3, branching=5, max_nodes=60）。",
+    "缓存：二次相同输入命中率 185/185，热缓存中位耗时 0.075 ms（较冷启动中位 29.85 ms 加速约 398 倍）；同问题不同选项场景检索缓存命中 20/20、答案缓存命中 0/20。",
+    "健壮性检查：6/6 通过（空问题、选项不足、空选项均返回可读错误；异常/越界输入不崩溃）。",
+    "系统加载（建索引+校准+选阈值）耗时 6025.5 ms；无任何 LLM/API 调用。"
+  ]
+}

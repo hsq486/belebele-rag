@@ -47,8 +47,24 @@ python experiments/e2_main.py      # E2 端到端主对比（5 个主系统，te
 python experiments/e3_ablation.py  # E3 消融实验（去 A*/去校准/去拒答/替换检索基底 + 搜索预算扫描）
 python experiments/e4_calibration.py  # E4 校准与拒答专项（可靠性图/阈值 sweep/风险-覆盖/学习曲线）
 python experiments/e5_review.py       # E5 50 题人工错误审查（分层抽样，导出审查表 CSV/JSON）
+python experiments/e6_efficiency.py   # E6 效率统计（分阶段耗时/缓存命中/健壮性检查）
 python experiments/proto_ranker.py    # 探索性原型（仅 dev 验证）：train 拟合轻量选项打分器
 ```
+
+## 运行前端 DEMO（Gradio，E6）
+
+```bash
+python frontend/app.py
+# 浏览器打开 http://127.0.0.1:7860
+```
+
+界面可：选择示例题目（含正常回答与低置信度拒答各 1 例）/手动输入阿萨姆语问题与 4 个选项 → 点击「开始分析」→ 查看答案或拒答、校准置信度与阈值、证据引用、检索候选 top-5、路径树、校准特征、分阶段耗时与缓存命中。
+
+**≤1 分钟 DEMO 录制建议**：
+1. 打开页面，点击「载入示例」选“示例 2：低置信度拒答”，点击「开始分析」，展示 `⛔ 拒答`、置信度 0.2859 < 阈值 0.3019、检索候选与路径（约 15 秒）；
+2. 切换“示例 1：正常回答”，点击「开始分析」，展示 `✅ 答案：选项 B（New Zealand）`、校准置信度与阈值、证据引用与路径树（约 15 秒）；
+3. 切换“示例 3：否定型问题”，展示“否定型问题：是（已做极性反转）”及答对结果（约 15 秒）；
+4. 再点一次「开始分析」展示缓存命中（热缓存 < 1 ms），并可在「校准特征」页展示 9 维特征（约 10 秒）。
 
 ## 已完成结果概览
 
@@ -59,7 +75,8 @@ python experiments/proto_ranker.py    # 探索性原型（仅 dev 验证）：tr
 - **E4（校准与拒答专项）**：test 上未校准置信度平均 0.8668（过度自信）、ECE=0.5155、Brier=0.4988，逻辑回归校准后平均置信度 0.3548、ECE=0.1182、Brier=0.2412；阈值 sweep 在 dev_threshold 选 t=0.3019（dev Coverage 0.700、SelAcc 0.3393），test 同阈值 Coverage 0.6162、SelAcc 0.3772；学习曲线（dev_threshold 评估）ECE 从 n=10 的 0.2913 收敛到 n=101 的 0.1646（n≥60 后趋平）。图见 `results/figures/e4_*.png`。
 - **E5（50 题人工审查）**：按系统行为分层抽 50 题（seed=42），正确段落进 top-5 为 39/50；错误类型：evidence_mismatch 16、correct 12、abstain_appropriate 13、abstain_overcautious 6、retrieval_miss 3、polarity_error 0；19 题错误回答中 16 题是正确段落已检索到但选项—证据匹配失败。审查表见 `results/e5_review.csv`（标注源 `results/e5_manual_labels.json`），详情见 `results/e5_review.json`。
 - **探索性原型（附录/未来工作，未切换主系统）**：用 train 534 题训练选项级逻辑回归/GBDT 打分器（17 维字符/IDF/句级/数值/长度特征，仅在 dev 验证，未触碰 test）。最佳逻辑回归 dev=0.3481，与现有 A* 在 dev 上的 0.3481 持平，远低于预设切换门槛 0.45；GBDT 过拟合（train 0.985 / dev 0.309）。结论：保留现有主系统，将该原型作为“学习型选项打分器收益有限”的探索性发现。见 `results/proto_ranker_dev.json`。
-- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`、`results/e5_review.json`。
+- **E6（效率统计与 DEMO）**：test 185 题冷启动平均 29.87 ms/题（中位 29.85、P95 39.04，吞吐约 33.5 题/秒）；分阶段：检索 1.75 ms、A* 27.53 ms、特征 0.031 ms、校准 0.470 ms、决策 0.003 ms；平均路径长 1.82、扩展节点 59.0。二次相同输入缓存命中 185/185、热缓存中位 0.075 ms（约 398 倍加速）；同问题不同选项时检索缓存 20/20 命中；健壮性检查 6/6 通过；系统加载（建索引+校准+选阈值）约 6.0 s。Gradio 前端见 `frontend/app.py`，结果见 `results/e6_efficiency.json`。
+- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`、`results/e5_review.json`、`results/e6_efficiency.json`。
 
 ## 说明
 
