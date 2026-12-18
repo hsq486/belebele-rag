@@ -17,7 +17,7 @@ data:
 
 retrieval:
   top_k: 5
-  dense_model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  dense_model: "sentence-transformers/LaBSE"
   hybrid_alpha: 0.5               # BM25 与 Dense 融合权重
 
 search:
