@@ -1,48 +1,49 @@
 # -*- coding: utf-8 -*-
-"""混合检索器：BM25 与 Dense 分数归一化后加权融合（FR-03）。"""
+"""混合检索器：BM25 与 Char-TFIDF 的 Reciprocal Rank Fusion（FR-03）。
+
+RRF 无需分数归一化，对词法（BM25）与字符级（Char-TFIDF）两种信号融合更稳健。
+"""
 from pathlib import Path
 from typing import Dict, List, Tuple
 
 from .bm25 import BM25Retriever
-from .dense import DEFAULT_MODEL, DenseRetriever
+from .char_tfidf import CharTFIDFRetriever
 
 
 class HybridRetriever:
-    def __init__(self, passages: List[Tuple[str, str]], alpha: float = 0.5,
-                 model_name: str = None):
+    def __init__(self, passages: List[Tuple[str, str]], rrf_k: int = 60,
+                 rrf_top_n: int = 100, ngram_range=(3, 5)):
         self.bm25 = BM25Retriever(passages)
-        self.dense = DenseRetriever(passages, model_name or DEFAULT_MODEL)
-        self.alpha = alpha
+        self.char_tfidf = CharTFIDFRetriever(passages, ngram_range=ngram_range)
+        self.rrf_k = rrf_k
+        self.rrf_top_n = rrf_top_n
         self.pids = self.bm25.pids
 
     def build_index(self):
         self.bm25.build_index()
-        self.dense.build_index()
+        self.char_tfidf.build_index()
 
     @staticmethod
-    def _minmax(d: Dict[str, float]) -> Dict[str, float]:
-        vals = list(d.values())
-        lo, hi = min(vals), max(vals)
-        if hi == lo:
-            return {k: 0.0 for k in d}
-        return {k: (v - lo) / (hi - lo) for k, v in d.items()}
+    def _rrf(ranked_lists: List[List[str]], k: int) -> Dict[str, float]:
+        """Reciprocal Rank Fusion：score(d) = Σ 1/(k + rank_r(d))。"""
+        scores: Dict[str, float] = {}
+        for ranked in ranked_lists:
+            for rank, pid in enumerate(ranked, start=1):
+                scores[pid] = scores.get(pid, 0.0) + 1.0 / (k + rank)
+        return scores
 
     def search(self, query: str, top_k: int = 10) -> List[Tuple[str, float]]:
-        b = self._minmax(self.bm25.search_all(query))
-        d = {k: (v + 1.0) / 2.0 for k, v in self.dense.search_all(query).items()}
-        all_pids = set(b) | set(d)
-        fused = {
-            pid: self.alpha * b.get(pid, 0.0) + (1.0 - self.alpha) * d.get(pid, 0.0)
-            for pid in all_pids
-        }
-        return sorted(fused.items(), key=lambda x: -x[1])[:top_k]
+        bm25_ranked = [pid for pid, _ in self.bm25.search(query, self.rrf_top_n)]
+        char_ranked = [pid for pid, _ in self.char_tfidf.search(query, self.rrf_top_n)]
+        rrf = self._rrf([bm25_ranked, char_ranked], self.rrf_k)
+        return sorted(rrf.items(), key=lambda x: -x[1])[:top_k]
 
     def save(self, dir_path):
         dir_path = Path(dir_path)
         self.bm25.save(dir_path / "bm25.pkl")
-        self.dense.save(dir_path / "dense")
+        self.char_tfidf.save(dir_path / "char_tfidf.joblib")
 
     def load(self, dir_path):
         dir_path = Path(dir_path)
         self.bm25.load(dir_path / "bm25.pkl")
-        self.dense.load(dir_path / "dense")
+        self.char_tfidf.load(dir_path / "char_tfidf.joblib")

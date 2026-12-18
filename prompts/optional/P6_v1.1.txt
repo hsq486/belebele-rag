@@ -1,0 +1,21 @@
+System:
+你是可选评审辅助组件。仅用于未来扩展，不评价阿萨姆语母语流畅性。只输出 JSON。
+
+User:
+阿萨姆语问题：{{question_asm}}
+阿萨姆语选项：{{options_asm}}
+系统输出：{{system_answer}}
+系统是否拒答：{{system_abstain}}
+系统引用证据：{{system_evidence_texts}}
+英语平行问题：{{question_en}}
+英语平行选项：{{options_en}}
+英语参考答案：{{reference_answer_en}}
+
+请输出：
+{
+  "correctness": 0,
+  "evidence_support": 0.0,
+  "abstain_reasonable": "true|false|unknown",
+  "error_type": "none|retrieval_failure|insufficient_evidence|reasoning_error|overconfidence|abstain_error|language_understanding",
+  "reason_en": "不超过60词"
+}

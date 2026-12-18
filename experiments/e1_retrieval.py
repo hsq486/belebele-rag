@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""E1 检索对比实验：BM25 / Dense / Hybrid（Recall@k、MRR、nDCG@10）。
+"""E1 检索对比实验：BM25 / Char-TFIDF / Hybrid(RRF)，Dense 作为可选对照。
 
 评估在 test 集上进行（检索器无监督，仅用问题文本检索，正确 passage 仅用于评估）。
 用法:
@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.eval.metrics import bootstrap_ci, mrr_at_k, ndcg_at_k, recall_at_k
 from src.retrieval.bm25 import BM25Retriever
+from src.retrieval.char_tfidf import CharTFIDFRetriever
 from src.retrieval.dense import DenseRetriever
 from src.retrieval.hybrid import HybridRetriever
 
@@ -65,14 +66,16 @@ def main():
 
     print(f"评估集合: test 集 {len(test_qs)} 题, 检索池 {len(passage_list)} 条 passage")
 
+    # 主检索器 + Dense 可选对照
     retrievers = {
         "BM25": BM25Retriever(passage_list),
-        "Dense": DenseRetriever(passage_list),
-        "Hybrid": HybridRetriever(passage_list, alpha=0.5),
+        "Char-TFIDF": CharTFIDFRetriever(passage_list),
+        "Hybrid(RRF)": HybridRetriever(passage_list),
     }
+    optional = {"Dense(可选对照)": DenseRetriever(passage_list)}
 
     summary = {}
-    for name, ret in retrievers.items():
+    for name, ret in {**retrievers, **optional}.items():
         print(f"构建 {name} 索引 ...")
         ret.build_index()
         per_q = evaluate(ret, test_qs)
@@ -85,14 +88,14 @@ def main():
     print("\n" + "=" * 78)
     print("E1 检索对比结果（mean，括号内为 95% CI）")
     print("=" * 78)
-    print(" | ".join(f"{h:>12}" for h in header))
+    print(" | ".join(f"{h:>16}" for h in header))
     print("-" * 78)
-    for name in retrievers:
+    for name in summary:
         row = [name]
         for m in metrics:
             v = summary[name][m]
             row.append(f"{v['mean']:.4f} ({v['ci95'][0]:.3f}~{v['ci95'][1]:.3f})")
-        print(" | ".join(f"{c:>12}" for c in row))
+        print(" | ".join(f"{c:>16}" for c in row))
     print("=" * 78)
 
     # 保存结果
@@ -102,6 +105,7 @@ def main():
         "n_questions": len(test_qs),
         "n_passages": len(passage_list),
         "top_k": TOP_K,
+        "note": "Hybrid = BM25 + Char-TFIDF RRF；Dense 为可选对照，不进入主系统",
         "metrics": summary,
     }
     out_path = RESULT_DIR / "e1_retrieval.json"

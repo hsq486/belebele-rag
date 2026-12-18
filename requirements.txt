@@ -1,5 +1,5 @@
-# 面向低资源语言的检索增强推理系统 —— 核心依赖
-# Python 3.10 / CPU 环境
+# 面向低资源语言的轻量检索增强推理系统 —— 核心依赖
+# Python 3.10 / 纯 CPU / 零 API
 
 # 数据处理与数值
 numpy
@@ -9,18 +9,18 @@ tqdm
 # 配置
 pyyaml
 
-# 检索
+# 检索（Char-TFIDF 与逻辑回归校准共用 scikit-learn）
 rank-bm25
-sentence-transformers
-faiss-cpu
+scikit-learn
+sentence-transformers   # 仅 Dense 可选对照（LaBSE）
+faiss-cpu               # 仅 Dense 可选对照
 
 # 数据下载
 datasets
 huggingface-hub
 
 # 校准与评估
-scikit-learn
 matplotlib
 
 # 前端 DEMO
-streamlit
+gradio
