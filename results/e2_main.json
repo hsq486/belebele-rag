@@ -54,11 +54,18 @@
       "conflict_count": 0.2112
     },
     "intercept": -0.6198,
-    "avg_predict_ms": 0.442
+    "avg_predict_ms": 0.451
   },
   "metrics": {
     "S1 BM25+单次匹配": {
       "accuracy": {
+        "mean": 0.2757,
+        "ci95": [
+          0.2108,
+          0.3405
+        ]
+      },
+      "accuracy_forced": {
         "mean": 0.2757,
         "ci95": [
           0.2108,
@@ -107,7 +114,7 @@
           0.0
         ]
       },
-      "avg_time_ms": 2.56,
+      "avg_time_ms": 2.59,
       "avg_path_length": 1.0,
       "avg_node_count": 1.0,
       "strata_by_top1": {
@@ -131,6 +138,13 @@
     },
     "S2 Char-TFIDF+单次匹配": {
       "accuracy": {
+        "mean": 0.2919,
+        "ci95": [
+          0.2269,
+          0.3622
+        ]
+      },
+      "accuracy_forced": {
         "mean": 0.2919,
         "ci95": [
           0.2269,
@@ -179,7 +193,7 @@
           0.0
         ]
       },
-      "avg_time_ms": 3.32,
+      "avg_time_ms": 3.34,
       "avg_path_length": 1.0,
       "avg_node_count": 1.0,
       "strata_by_top1": {
@@ -203,6 +217,13 @@
     },
     "S3 Char-TFIDF+A*": {
       "accuracy": {
+        "mean": 0.3514,
+        "ci95": [
+          0.2811,
+          0.4216
+        ]
+      },
+      "accuracy_forced": {
         "mean": 0.3514,
         "ci95": [
           0.2811,
@@ -251,7 +272,7 @@
           0.0
         ]
       },
-      "avg_time_ms": 31.44,
+      "avg_time_ms": 31.47,
       "avg_path_length": 1.816,
       "avg_node_count": 59.0,
       "strata_by_top1": {
@@ -275,6 +296,13 @@
     },
     "S4 Char-TFIDF+A*+校准": {
       "accuracy": {
+        "mean": 0.3514,
+        "ci95": [
+          0.2811,
+          0.4216
+        ]
+      },
+      "accuracy_forced": {
         "mean": 0.3514,
         "ci95": [
           0.2811,
@@ -323,7 +351,7 @@
           0.0
         ]
       },
-      "avg_time_ms": 31.88,
+      "avg_time_ms": 31.92,
       "avg_path_length": 1.816,
       "avg_node_count": 59.0,
       "strata_by_top1": {
@@ -351,6 +379,13 @@
         "ci95": [
           0.173,
           0.2973
+        ]
+      },
+      "accuracy_forced": {
+        "mean": 0.3514,
+        "ci95": [
+          0.2811,
+          0.4216
         ]
       },
       "ece": {
@@ -395,7 +430,7 @@
           0.4577
         ]
       },
-      "avg_time_ms": 31.88,
+      "avg_time_ms": 31.92,
       "avg_path_length": 1.816,
       "avg_node_count": 59.0,
       "strata_by_top1": {

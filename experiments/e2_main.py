@@ -49,6 +49,11 @@ def load_config():
 
 
 # ---------------- 指标 ----------------
+def _accuracy_forced(c, p, a):
+    # 强制回答准确率：忽略拒答，仅看选项预测是否正确（便于消融对比）
+    return float(np.mean(c))
+
+
 def _accuracy(c, p, a):
     # 正确回答占全部样本比例；拒答样本不计为正确（无拒答时等于普通准确率）
     return float(np.mean(c & (~a)))
@@ -86,6 +91,7 @@ def _over_rejection_rate(c, p, a):
 
 METRICS = {
     "accuracy": _accuracy,
+    "accuracy_forced": _accuracy_forced,
     "ece": _ece,
     "brier": _brier,
     "coverage": _coverage,
@@ -348,7 +354,7 @@ def main():
     }
 
     # 发现（自动生成，基于实测值）
-    acc = {k: v["accuracy"]["mean"] for k, v in summary.items()}
+    acc = {k: v["accuracy_forced"]["mean"] for k, v in summary.items()}
     findings = [
         "单次匹配基线：BM25 准确率 %.4f，Char-TFIDF 准确率 %.4f（随机基线 0.25），Char-TFIDF 检索更强。" % (
             acc["S1 BM25+单次匹配"], acc["S2 Char-TFIDF+单次匹配"]),
@@ -392,18 +398,20 @@ def main():
         json.dump(result, f, ensure_ascii=False, indent=2)
 
     # 打印结果表
-    print("\n" + "=" * 112)
+    print("\n" + "=" * 126)
     print("E2 端到端主对比结果（test，均值 [95% CI]）")
-    print("=" * 112)
-    print(f"{'系统':<24}{'Accuracy':<22}{'ECE':<12}{'Brier':<12}{'Coverage':<22}{'SelAcc':<22}")
-    print("-" * 112)
+    print("=" * 126)
+    print(f"{'系统':<24}{'AccForced':<22}{'Accuracy':<22}{'ECE':<10}{'Brier':<10}"
+          f"{'Coverage':<22}{'SelAcc':<22}")
+    print("-" * 126)
     for name in system_records:
         m = summary[name]
         def fmt(k):
             return f"{m[k]['mean']:.4f}[{m[k]['ci95'][0]:.3f},{m[k]['ci95'][1]:.3f}]"
-        print(f"{name:<24}{fmt('accuracy'):<22}{m['ece']['mean']:<12.4f}{m['brier']['mean']:<12.4f}"
+        print(f"{name:<24}{fmt('accuracy_forced'):<22}{fmt('accuracy'):<22}"
+              f"{m['ece']['mean']:<10.4f}{m['brier']['mean']:<10.4f}"
               f"{fmt('coverage'):<22}{fmt('selective_accuracy'):<22}")
-    print("-" * 112)
+    print("-" * 126)
     for name in system_records:
         m = summary[name]
         st = m["strata_by_top1"]
