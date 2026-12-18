@@ -1,0 +1,12 @@
+# 初始文档（不推送）
+1. 2026秋人工智能选修课期末课程报告说明.pdf
+2 期末课程论文模版.docx
+AI提示词设计文档.md
+需求与分析文档.md
+
+# CodeBuddy 项目数据
+.workbuddy/
+
+# Python
+__pycache__/
+*.py[cod]

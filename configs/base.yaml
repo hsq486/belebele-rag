@@ -1,0 +1,47 @@
+# 基础配置 —— 固定控制变量（对应需求文档 9.1）
+# 主实验固定：同一 LLM、同一 prompt 模板、同一 top-k、同一随机种子、同一数据划分
+
+project:
+  name: "面向低资源语言的检索增强推理系统"
+  lang: "asm_Beng"          # 阿萨姆语子集
+  parallel_lang: "eng_Latn" # 英语平行子集（仅用于人工审查/LLM 辅助评审）
+
+data:
+  dataset: "facebook/belebele"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  split_ratios: [0.6, 0.2, 0.2]  # train / dev / test
+  calib_size: 100                 # dev 中校准集题数
+  threshold_size: 80              # dev 中阈值验证集题数
+  seed: 42
+
+retrieval:
+  top_k: 5
+  dense_model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  hybrid_alpha: 0.5               # BM25 与 Dense 融合权重
+
+search:
+  algorithm: "astar"              # astar | mcts(可选)
+  max_depth: 3
+  branching: 5
+  max_llm_calls: 20
+
+calibration:
+  method: "logistic"              # logistic | isotonic
+  threshold: null                 # 由阈值 sweep 决定
+
+llm:
+  provider: "openai"              # openai | local
+  model: null                     # 主实验固定同一模型，运行前填写
+  temperature: 0
+  max_tokens: 384
+  seed: 42
+
+prompts:
+  dir: "prompts"
+  version: "v1.0"
+  ids: ["P1", "P3", "P4", "P5"]
+
+eval:
+  bootstrap_n: 1000
+  seed: 42

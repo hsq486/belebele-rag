@@ -1,0 +1,43 @@
+{
+  "seed": 42,
+  "n_questions_asm": 900,
+  "n_passages_asm": 488,
+  "n_questions_eng": 900,
+  "n_passages_eng": 488,
+  "correct_option_dist": {
+    "A": 206,
+    "B": 251,
+    "C": 246,
+    "D": 197
+  },
+  "split_sizes": {
+    "train": 534,
+    "dev_calib": 101,
+    "dev_threshold": 80,
+    "test": 185
+  },
+  "passage_overlap": {
+    "train vs dev_calib": 0,
+    "train vs dev_threshold": 0,
+    "train vs test": 0,
+    "dev_calib vs dev_threshold": 0,
+    "dev_calib vs test": 0,
+    "dev_threshold vs test": 0
+  },
+  "passage_len_chars": {
+    "min": 141,
+    "mean": 458.6,
+    "max": 1267
+  },
+  "question_len_chars": {
+    "min": 4,
+    "mean": 68.3,
+    "max": 158
+  },
+  "questions_per_passage": {
+    "min": 1,
+    "mean": 1.8,
+    "max": 2
+  },
+  "parallel_mapping_complete": true
+}

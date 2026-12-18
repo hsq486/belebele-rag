@@ -1,0 +1,26 @@
+# 面向低资源语言的检索增强推理系统 —— 核心依赖
+# Python 3.10 / CPU 环境
+
+# 数据处理与数值
+numpy
+pandas
+tqdm
+
+# 配置
+pyyaml
+
+# 检索
+rank-bm25
+sentence-transformers
+faiss-cpu
+
+# 数据下载
+datasets
+huggingface-hub
+
+# 校准与评估
+scikit-learn
+matplotlib
+
+# 前端 DEMO
+streamlit
