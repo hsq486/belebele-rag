@@ -47,6 +47,7 @@ python experiments/e2_main.py      # E2 端到端主对比（5 个主系统，te
 python experiments/e3_ablation.py  # E3 消融实验（去 A*/去校准/去拒答/替换检索基底 + 搜索预算扫描）
 python experiments/e4_calibration.py  # E4 校准与拒答专项（可靠性图/阈值 sweep/风险-覆盖/学习曲线）
 python experiments/e5_review.py       # E5 50 题人工错误审查（分层抽样，导出审查表 CSV/JSON）
+python experiments/proto_ranker.py    # 探索性原型（仅 dev 验证）：train 拟合轻量选项打分器
 ```
 
 ## 已完成结果概览
@@ -57,6 +58,7 @@ python experiments/e5_review.py       # E5 50 题人工错误审查（分层抽�
 - **E3（消融，test 185 题）**：去 A* 后强制回答准确率 0.3514→0.2919；去校准后 ECE 0.1182→0.5155、Brier 0.2412→0.4988（准确率不变），且 Selective Accuracy 降至 0.3621；去拒答后 Coverage 1.0、Selective Accuracy 0.3514；替换检索基底为 BM25 后强制回答准确率 0.3405。搜索预算扫描显示 depth=2/branching=3 最优（0.3568，差异在置信区间内），默认 depth=3/branching=5/max_nodes=60 在效果与开销间折中。
 - **E4（校准与拒答专项）**：test 上未校准置信度平均 0.8668（过度自信）、ECE=0.5155、Brier=0.4988，逻辑回归校准后平均置信度 0.3548、ECE=0.1182、Brier=0.2412；阈值 sweep 在 dev_threshold 选 t=0.3019（dev Coverage 0.700、SelAcc 0.3393），test 同阈值 Coverage 0.6162、SelAcc 0.3772；学习曲线（dev_threshold 评估）ECE 从 n=10 的 0.2913 收敛到 n=101 的 0.1646（n≥60 后趋平）。图见 `results/figures/e4_*.png`。
 - **E5（50 题人工审查）**：按系统行为分层抽 50 题（seed=42），正确段落进 top-5 为 39/50；错误类型：evidence_mismatch 16、correct 12、abstain_appropriate 13、abstain_overcautious 6、retrieval_miss 3、polarity_error 0；19 题错误回答中 16 题是正确段落已检索到但选项—证据匹配失败。审查表见 `results/e5_review.csv`（标注源 `results/e5_manual_labels.json`），详情见 `results/e5_review.json`。
+- **探索性原型（附录/未来工作，未切换主系统）**：用 train 534 题训练选项级逻辑回归/GBDT 打分器（17 维字符/IDF/句级/数值/长度特征，仅在 dev 验证，未触碰 test）。最佳逻辑回归 dev=0.3481，与现有 A* 在 dev 上的 0.3481 持平，远低于预设切换门槛 0.45；GBDT 过拟合（train 0.985 / dev 0.309）。结论：保留现有主系统，将该原型作为“学习型选项打分器收益有限”的探索性发现。见 `results/proto_ranker_dev.json`。
 - 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`、`results/e5_review.json`。
 
 ## 说明
