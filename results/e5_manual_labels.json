@@ -1,0 +1,318 @@
+{
+  "reviewer": "作者基于英语平行版核对（assistant 协助整理审查记录）",
+  "date": "2026-12-18",
+  "definitions": {
+    "error_type": {
+      "correct": "回答正确",
+      "retrieval_miss": "回答错误且正确 passage 未进入检索 top-5",
+      "polarity_error": "否定型问题极性判断错误导致回答错误",
+      "evidence_mismatch": "正确 passage 已检索到，但选项—证据匹配/推理选错（同义改写、数值/实体混淆、否定约束理解不足等）",
+      "abstain_appropriate": "系统拒答且强制预测本会答错（合理拒答）",
+      "abstain_overcautious": "系统拒答但强制预测本可答对（过度拒答）"
+    },
+    "retrieval_ok": "正确 passage 是否进入检索 top-5（true/false）",
+    "abstain_reasonable": "仅拒答题适用：yes=合理拒答，no=过度拒答，na=未拒答"
+  },
+  "labels": {
+    "asm_q0020": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问五位二进制数；正确 C=10010、预测 A=1010。数字串字符重叠高，模型混淆位数；正确段落已在 top-1。"
+    },
+    "asm_q0023": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问学生提升写作的动机；正确 B=避免批评的冲动、预测 D=协作需要。属同义改写/语义推断错误；正确段落在 top-1。"
+    },
+    "asm_q0041": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": false,
+      "abstain_reasonable": "yes",
+      "review_note": "问 AI 常关联什么；正确 C=science fiction、强制预测 B=planning and scheduling 错误。正确段落未进 top-5 且置信度低（0.179），拒答避免错误。"
+    },
+    "asm_q0077": {
+      "error_type": "retrieval_miss",
+      "retrieval_ok": false,
+      "abstain_reasonable": "na",
+      "review_note": "问高尔夫目标最少用什么；正确 B=Stokes、预测 C=Time。正确段落未进 top-5，错答且置信度 0.313 刚过阈值。"
+    },
+    "asm_q0084": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": true,
+      "abstain_reasonable": "yes",
+      "review_note": "问人类用透镜放大物体的历史；正确 B=16 世纪末以来、强制预测 C=数千年 错误；置信度 0.286 低于阈值，拒答合理。"
+    },
+    "asm_q0086": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问铁最早的用途；正确 A=Crossties、预测 C=Wheels。正确段落在 top-1，但选项—证据匹配选了错误项（时间/语义关系未区分）。"
+    },
+    "asm_q0112": {
+      "error_type": "correct",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（not accurate）；极性识别与反转正确，选中 D，回答正确。"
+    },
+    "asm_q0125": {
+      "error_type": "correct",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问狩猎恐鸟者的发源地；正确 B=New Zealand，top-1 命中并答对。"
+    },
+    "asm_q0147": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（not a cause）；极性识别正确，但错误地把 A=Communism 当作最不受支持项，正确不实项为 D=任命 Gomulka；正确段落在 top-5。"
+    },
+    "asm_q0174": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（not true）关于 Drukgyal Dzong；极性正确但选了 C=火灾损毁文物，正确不实陈述为 A=为庆祝藏蒙军队胜利而建；事实核验/否定约束理解不足。"
+    },
+    "asm_q0180": {
+      "error_type": "abstain_overcautious",
+      "retrieval_ok": true,
+      "abstain_reasonable": "no",
+      "review_note": "问 pH 的测量本质；强制预测 C=氢离子量正确，但置信度 0.230<阈值 0.302 被拒答；正确段落在 top-5（rank 2），属过度拒答。"
+    },
+    "asm_q0181": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问氢离子被移走什么；正确 D=Electrons、预测 A=Protons。正确段落在 top-1，属概念/语义推断错误。"
+    },
+    "asm_q0193": {
+      "error_type": "correct",
+      "retrieval_ok": false,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（animals not have）；极性正确并答对 C=Brains；但正确段落未进 top-5，属依赖其他证据的偶然正确。"
+    },
+    "asm_q0200": {
+      "error_type": "abstain_overcautious",
+      "retrieval_ok": true,
+      "abstain_reasonable": "no",
+      "review_note": "问昆虫折翅能力增加什么；强制预测 B=Hiding spaces 正确，置信度 0.216 低于阈值被拒答；正确段落 rank 2，属过度拒答。"
+    },
+    "asm_q0201": {
+      "error_type": "correct",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（not mentioned）；极性识别正确，答对 B=Life span。"
+    },
+    "asm_q0210": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": true,
+      "abstain_reasonable": "yes",
+      "review_note": "问土耳其在欧洲的面积；正确 D=23764、强制预测 A=9174。数值选项混淆，但置信度 0.243 低，拒答避免错误。"
+    },
+    "asm_q0216": {
+      "error_type": "correct",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问先进排水系统发现地；正确 A=Harappa，答对。"
+    },
+    "asm_q0243": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问离太阳中心越远什么变薄；正确 C=Gas、预测 B=Fire，置信度高达 0.648；正确段落在 top-1，语义推断失败。"
+    },
+    "asm_q0254": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问水改变形态时什么不变；正确 A=分子结构、预测 C=物理状态；正确段落在 top-1，概念理解错误。"
+    },
+    "asm_q0271": {
+      "error_type": "retrieval_miss",
+      "retrieval_ok": false,
+      "abstain_reasonable": "na",
+      "review_note": "问谁违反了协议；正确 D=Soviets、预测 B=Romanians，置信度 0.575 偏高；正确段落未进 top-5。"
+    },
+    "asm_q0314": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": true,
+      "abstain_reasonable": "yes",
+      "review_note": "问澳大利亚为何没有核电产业（原因型问句含 not）；极性规则按否定反转，强制预测 C=Too dangerous 错误（正确 D=Too expensive）；置信度 0.277 低于阈值拒答合理。"
+    },
+    "asm_q0321": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（not cited）；极性正确但选了 D=Tariff concessions，正确不实项为 A=贝宁是否加入 AfCTA；正确段落在 top-1，否定约束下选项匹配失败。"
+    },
+    "asm_q0330": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "双重否定题（not uncertain=确定）；极性规则按否定处理，正确 B=碰撞地点、预测 D=残骸地点；正确段落在 top-1，语义区分失败。"
+    },
+    "asm_q0337": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": false,
+      "abstain_reasonable": "yes",
+      "review_note": "问谁建议修订清洁空气法；正确 C=Jack Layton、强制预测 A=John Howard 错误；正确段落未进 top-5，置信度 0.238 拒答合理。"
+    },
+    "asm_q0338": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": true,
+      "abstain_reasonable": "yes",
+      "review_note": "问谁反驳清洁空气法是选前作秀；正确 B=总理、强制预测 A=州政府官员 错误；置信度 0.264 拒答合理。"
+    },
+    "asm_q0344": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": true,
+      "abstain_reasonable": "yes",
+      "review_note": "问南非橄榄球赛不突出之处（wasn’t 否定）；正确 C=开局表现亮眼、强制预测 B=控球能力 错误；英语 not 正则漏识但阿萨姆否定规则命中；置信度 0.292 拒答合理。"
+    },
+    "asm_q0351": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问谁接替 Huhne 的内阁职位；正确 A=Davey、预测 B=Starmer；正确段落在 top-1，人名实体区分失败。"
+    },
+    "asm_q0393": {
+      "error_type": "retrieval_miss",
+      "retrieval_ok": false,
+      "abstain_reasonable": "na",
+      "review_note": "问枪击事件的真实陈述；正确 D=发生在 Buffalo、预测 A=夫妻来自 Texas，置信度 0.510 偏高；正确段落未进 top-5。"
+    },
+    "asm_q0397": {
+      "error_type": "abstain_overcautious",
+      "retrieval_ok": true,
+      "abstain_reasonable": "no",
+      "review_note": "问阿尔及利亚独立年代；强制预测 C=1960s 正确，置信度 0.274<阈值被拒答；正确段落 top-1，属过度拒答。"
+    },
+    "asm_q0508": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问 Słania 为各国印制邮票数量；正确 D=Over 1,000、预测 C=Almost 2,000；数值表达相似导致匹配混淆，正确段落在 top-1。"
+    },
+    "asm_q0515": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": false,
+      "abstain_reasonable": "yes",
+      "review_note": "问当地警方在封路中的作用；正确 C=引导司机改道、强制预测 B=决定封路 错误；正确段落未进 top-5，拒答合理。"
+    },
+    "asm_q0559": {
+      "error_type": "abstain_overcautious",
+      "retrieval_ok": true,
+      "abstain_reasonable": "no",
+      "review_note": "问 Ellis Park 比赛的队伍；强制预测 C=南非与澳大利亚 正确，置信度 0.247 低于阈值被拒答；正确段落 top-1，属过度拒答。"
+    },
+    "asm_q0560": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问 Springboks 下一场比赛地点；正确 C=Johannesburg、预测 A=Australia；正确段落在 top-1，地点/实体匹配失败。"
+    },
+    "asm_q0573": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问支持立即建立共和制的比例；正确 B=29%、预测 D=34%；数值选项混淆，正确段落在 top-1。"
+    },
+    "asm_q0604": {
+      "error_type": "correct",
+      "retrieval_ok": false,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（not true）关于抗议活动；极性正确并答对 C；但正确段落未进 top-5，属依赖其他证据的偶然正确。"
+    },
+    "asm_q0612": {
+      "error_type": "abstain_overcautious",
+      "retrieval_ok": true,
+      "abstain_reasonable": "no",
+      "review_note": "问坠机原因；强制预测 B=Hostile fire 正确，置信度 0.288 低于阈值被拒答；正确段落 top-5（rank 2），属过度拒答。"
+    },
+    "asm_q0613": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": true,
+      "abstain_reasonable": "yes",
+      "review_note": "问坠机地形；正确 D=Mountainous、强制预测 B=Harsh 错误；选项词面近义混淆，置信度 0.237 拒答合理。"
+    },
+    "asm_q0614": {
+      "error_type": "correct",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问洪水后官员期望的结果；正确 A=沙洲恢复，答对。"
+    },
+    "asm_q0626": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": true,
+      "abstain_reasonable": "yes",
+      "review_note": "问 Peter Lenz 何时去世；正确 C=在医院、强制预测 B=摔车后 错误；置信度 0.172 拒答合理。"
+    },
+    "asm_q0634": {
+      "error_type": "correct",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问过量饮酒损伤哪种感觉；正确 B=Sight；正确段落 top-5（rank 2）并答对。"
+    },
+    "asm_q0641": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问登山游客适合去南极哪部分；正确 B=Inland area、预测 A=Ross Sea；正确段落 top-5（rank 2），语义匹配失败。"
+    },
+    "asm_q0677": {
+      "error_type": "evidence_mismatch",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问阿塞拜疆与亚美尼亚关系持续受什么影响；正确 C=外交争执、预测 A=居住在阿塞拜疆的亚美尼亚人，置信度 0.570；正确段落在 top-1。"
+    },
+    "asm_q0719": {
+      "error_type": "correct",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（not the same）关于法国与比利时/瑞士；极性正确，答对 B=编号系统。"
+    },
+    "asm_q0722": {
+      "error_type": "abstain_overcautious",
+      "retrieval_ok": true,
+      "abstain_reasonable": "no",
+      "review_note": "问何时独立 GPS 比手机导航应用更方便；强制预测 C=超出信号覆盖时 正确，置信度 0.242 低于阈值被拒答；正确段落 top-1，属过度拒答。"
+    },
+    "asm_q0732": {
+      "error_type": "correct",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "问雪桥可隐藏什么；正确 A=Cracks，答对。"
+    },
+    "asm_q0763": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": true,
+      "abstain_reasonable": "yes",
+      "review_note": "问何时网页代理足以替代个人 VPN；正确 C=主要用于改道 http 流量、强制预测 A=想改道所有流量 错误；置信度 0.242 拒答合理。"
+    },
+    "asm_q0764": {
+      "error_type": "correct",
+      "retrieval_ok": true,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（not true）关于 VPN 与网页代理；极性正确，答对 D=VPN 只能改道 http 流量。"
+    },
+    "asm_q0816": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": false,
+      "abstain_reasonable": "yes",
+      "review_note": "问想最清晰看到猎豹应怎么做；正确 C=用双筒望远镜、强制预测 D=坐车用标准装备 错误；正确段落未进 top-5，拒答合理。"
+    },
+    "asm_q0817": {
+      "error_type": "abstain_appropriate",
+      "retrieval_ok": false,
+      "abstain_reasonable": "yes",
+      "review_note": "问乘车游猎可能遇到哪种动物；正确 B=Giraffes、强制预测 D=Cheetahs 错误；正确段落未进 top-5，拒答合理。"
+    },
+    "asm_q0863": {
+      "error_type": "correct",
+      "retrieval_ok": false,
+      "abstain_reasonable": "na",
+      "review_note": "否定题（does not need to be shown）；极性正确并答对 D=保单持有人邮箱；正确段落未进 top-5，属偶然正确。"
+    }
+  }
+}

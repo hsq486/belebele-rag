@@ -46,6 +46,7 @@ python experiments/e1_retrieval.py # E1 检索对比（BM25 / Char-TFIDF / Hybri
 python experiments/e2_main.py      # E2 端到端主对比（5 个主系统，test 集）
 python experiments/e3_ablation.py  # E3 消融实验（去 A*/去校准/去拒答/替换检索基底 + 搜索预算扫描）
 python experiments/e4_calibration.py  # E4 校准与拒答专项（可靠性图/阈值 sweep/风险-覆盖/学习曲线）
+python experiments/e5_review.py       # E5 50 题人工错误审查（分层抽样，导出审查表 CSV/JSON）
 ```
 
 ## 已完成结果概览
@@ -55,7 +56,8 @@ python experiments/e4_calibration.py  # E4 校准与拒答专项（可靠性图/
 - **E2（端到端主对比，test 185 题）**：BM25+单次匹配 0.2757；Char-TFIDF+单次匹配 0.2919；Char-TFIDF+A* 0.3514；+逻辑回归校准后 ECE 0.5155→0.1182、Brier 0.4988→0.2412；Full（+拒答，阈值 0.3019）Coverage 0.6162、Selective Accuracy 0.3772（不拒答 0.3514）。
 - **E3（消融，test 185 题）**：去 A* 后强制回答准确率 0.3514→0.2919；去校准后 ECE 0.1182→0.5155、Brier 0.2412→0.4988（准确率不变），且 Selective Accuracy 降至 0.3621；去拒答后 Coverage 1.0、Selective Accuracy 0.3514；替换检索基底为 BM25 后强制回答准确率 0.3405。搜索预算扫描显示 depth=2/branching=3 最优（0.3568，差异在置信区间内），默认 depth=3/branching=5/max_nodes=60 在效果与开销间折中。
 - **E4（校准与拒答专项）**：test 上未校准置信度平均 0.8668（过度自信）、ECE=0.5155、Brier=0.4988，逻辑回归校准后平均置信度 0.3548、ECE=0.1182、Brier=0.2412；阈值 sweep 在 dev_threshold 选 t=0.3019（dev Coverage 0.700、SelAcc 0.3393），test 同阈值 Coverage 0.6162、SelAcc 0.3772；学习曲线（dev_threshold 评估）ECE 从 n=10 的 0.2913 收敛到 n=101 的 0.1646（n≥60 后趋平）。图见 `results/figures/e4_*.png`。
-- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`。
+- **E5（50 题人工审查）**：按系统行为分层抽 50 题（seed=42），正确段落进 top-5 为 39/50；错误类型：evidence_mismatch 16、correct 12、abstain_appropriate 13、abstain_overcautious 6、retrieval_miss 3、polarity_error 0；19 题错误回答中 16 题是正确段落已检索到但选项—证据匹配失败。审查表见 `results/e5_review.csv`（标注源 `results/e5_manual_labels.json`），详情见 `results/e5_review.json`。
+- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`、`results/e5_review.json`。
 
 ## 说明
 

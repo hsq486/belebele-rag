@@ -1,0 +1,5002 @@
+{
+  "experiment": "E5 50 题人工错误审查",
+  "reviewer": "作者基于英语平行版核对（assistant 协助整理审查记录）",
+  "note": "英语平行版仅用于审查，不进入系统推理；不使用 LLM-as-judge",
+  "threshold": 0.3019145465739198,
+  "threshold_info": {
+    "rule": "dev_threshold 上 Coverage>=0.5 时最大化 Selective Accuracy（并列取更高 Coverage）",
+    "threshold": 0.3019145465739198,
+    "dev_coverage": 0.7,
+    "dev_selective_accuracy": 0.3393
+  },
+  "summary": {
+    "n_review": 50,
+    "n_annotated": 50,
+    "sampling": {
+      "method": "按系统行为四类分层比例抽样（最大余数法分配名额，类内随机，seed=42）",
+      "seed": 42,
+      "test_status_counts": {
+        "answered_correct": 43,
+        "answered_wrong": 71,
+        "abstained_correct": 22,
+        "abstained_wrong": 49
+      },
+      "quotas": {
+        "answered_correct": 12,
+        "answered_wrong": 19,
+        "abstained_correct": 6,
+        "abstained_wrong": 13
+      }
+    },
+    "status_distribution_in_review": {
+      "answered_wrong": 19,
+      "abstained_wrong": 13,
+      "answered_correct": 12,
+      "abstained_correct": 6
+    },
+    "retrieval_in_review": {
+      "top1_hit": 28,
+      "top5_hit": 39,
+      "top5_miss": 11
+    },
+    "error_type_distribution": {
+      "evidence_mismatch": 16,
+      "abstain_appropriate": 13,
+      "correct": 12,
+      "abstain_overcautious": 6,
+      "retrieval_miss": 3
+    },
+    "error_type_distribution_by_status": {
+      "answered_correct": {
+        "correct": 12
+      },
+      "answered_wrong": {
+        "evidence_mismatch": 16,
+        "retrieval_miss": 3
+      },
+      "abstained_correct": {
+        "abstain_overcautious": 6
+      },
+      "abstained_wrong": {
+        "abstain_appropriate": 13
+      }
+    },
+    "retrieval_ok_distribution": {
+      "true": 39,
+      "false": 11
+    },
+    "abstain_reasonableness": {
+      "abstained_correct": {
+        "no": 6
+      },
+      "abstained_wrong": {
+        "yes": 13
+      }
+    },
+    "answered_error_types": {
+      "evidence_mismatch": 16,
+      "retrieval_miss": 3
+    }
+  },
+  "findings": [
+    "抽样：按系统行为分层（test 总体 回答正确43/回答错误71/拒答但本可答对22/拒答且本会答错49），抽取 50 题（12/19/6/13），固定种子 42。",
+    "错误类型分布（50 题）：evidence_mismatch=16、abstain_appropriate=13、correct=12、abstain_overcautious=6、retrieval_miss=3。",
+    "检索情况：50 题中正确 passage 进入 top-5 为 39/50（top-1 命中 28/50）；回答错误的 19 题中 16 题（84.2%）正确段落已检索到但选项—证据匹配选错，仅 3 题（15.8%）为检索未命中，主要瓶颈是语义层面的选项—证据匹配而非检索。",
+    "否定极性规则：审查样本中错误回答未出现极性误判（polarity_error=0）；部分否定题仍因选项匹配失败而答错，说明极性反转必要但不充分。",
+    "拒答合理性：拒答且本会答错的 13 题均判定为合理拒答；拒答但本可答对的 6 题判定为过度拒答（占样本拒答题的 6/19=31.6%），与 test 上约 31% 的过度拒答比例一致。",
+    "另有 3 题（asm_q0193/asm_q0604/asm_q0863）正确段落未进 top-5 却答对，均为否定题，提示极性反转在检索缺失时偶有兜底作用。"
+  ],
+  "limitations": [
+    "审查者为作者本人（非阿萨姆语母语者），基于英语平行版核对，不评估阿萨姆语母语流畅性。",
+    "仅审查 50 题（test 的 27%），错误类型分布为样本估计，需结合 bootstrap 置信区间谨慎解读。",
+    "英语平行版与阿萨姆语原文可能存在翻译差异；否定线索辅助列 neg_en 使用英语正则，对缩写 wasn’t 等存在漏识（仅作审查辅助，不进入系统输入）。"
+  ],
+  "items": [
+    {
+      "qid": "asm_q0020",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.4218,
+      "raw_confidence": 0.2,
+      "correct_option": "C",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.2,
+        "B": 0.0,
+        "C": 0.125,
+        "D": 0.1111
+      },
+      "features": {
+        "qid": "asm_q0020",
+        "top1_score": 0.4272,
+        "top1_top2_gap": 0.3405,
+        "retrieval_entropy": 0.7857,
+        "path_length": 1.0,
+        "option_entropy": 0.7675,
+        "option_aggregate_score": 0.2,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0013",
+          "score": 0.4272
+        },
+        {
+          "passage_id": "asm_p0256",
+          "score": 0.0868
+        },
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.081
+        },
+        {
+          "passage_id": "asm_p0181",
+          "score": 0.074
+        },
+        {
+          "passage_id": "asm_p0010",
+          "score": 0.0701
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n4",
+          "parent_id": "n0",
+          "action": "add:asm_p0181",
+          "passage_id": "asm_p0181",
+          "evidence_snippet": "আজি ৰাতিপুৱা স্থানীয় সময় অনুসৰি প্ৰায় ১০ বজাত ইছলামৰ পৱিত্ৰ চহৰ মক্কাত এটা ছাত্ৰবাস পতন হ'ল",
+          "score": 0.2,
+          "depth": 1
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, তলৰ কোনটো পাঁচ বিট বাইনেৰী সংখ্যাৰ উদাহৰণ?",
+      "options_asm": [
+        "১০১০",
+        "১২০০১",
+        "১০০১০",
+        "১১০১০১"
+      ],
+      "question_en": "According to the passage, which of the following is an example of a five bit binary number?",
+      "options_en": [
+        "1010",
+        "12001",
+        "10010",
+        "110101"
+      ],
+      "correct_answer_en": "10010",
+      "predicted_answer_en": "1010",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 1,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问五位二进制数；正确 C=10010、预测 A=1010。数字串字符重叠高，模型混淆位数；正确段落已在 top-1。"
+      }
+    },
+    {
+      "qid": "asm_q0023",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.3293,
+      "raw_confidence": 0.9916,
+      "correct_option": "B",
+      "selected_option": "D",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.903,
+        "B": 0.7912,
+        "C": 0.8503,
+        "D": 0.9916
+      },
+      "features": {
+        "qid": "asm_q0023",
+        "top1_score": 0.2521,
+        "top1_top2_gap": 0.132,
+        "retrieval_entropy": 0.925,
+        "path_length": 3.0,
+        "option_entropy": 0.9975,
+        "option_aggregate_score": 0.9916,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0014",
+          "score": 0.2521
+        },
+        {
+          "passage_id": "asm_p0036",
+          "score": 0.1201
+        },
+        {
+          "passage_id": "asm_p0342",
+          "score": 0.0914
+        },
+        {
+          "passage_id": "asm_p0083",
+          "score": 0.0904
+        },
+        {
+          "passage_id": "asm_p0227",
+          "score": 0.0689
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0014",
+          "passage_id": "asm_p0014",
+          "evidence_snippet": "দৰ্শকৰ আগ্ৰহৰ আপুৰ্তিৰ প্ৰয়োজনীয়তাই শিক্ষাৰ্থীসকলক বুধিয়ক আৰু আকৰ্ষণীয় হ'বলৈ অনুপ্ৰাণিত কৰে (টোটো,2004)",
+          "score": 0.984413,
+          "depth": 1
+        },
+        {
+          "node_id": "n7",
+          "parent_id": "n1",
+          "action": "add:asm_p0342",
+          "passage_id": "asm_p0342",
+          "evidence_snippet": "উৰাজাহাজৰ নিয়মবোৰে যাত্ৰী অবিহনে লাগেজ পঠিয়াব নিদিয়ে, য'ত আপোনাৰ প্ৰৱেশৰ প্ৰয়োজন",
+          "score": 0.961594,
+          "depth": 2
+        },
+        {
+          "node_id": "n24",
+          "parent_id": "n7",
+          "action": "add:asm_p0036",
+          "passage_id": "asm_p0036",
+          "evidence_snippet": "আধুনিক ফেন্সিং খেল বহুতো পৰ্যায়ত খেলা হয়, বিশ্বিবিদ্যালয়ত ছাত্ৰ-ছাত্ৰীসকলে খেলাৰ পৰা বৃত্তিগত আৰু অলিম্পিক প্ৰতিযোগিতা খেলালৈকে",
+          "score": 0.976695,
+          "depth": 3
+        }
+      ],
+      "question_asm": "ব্ল’গিঙৰ তলৰ কোনটো দিশক ব্লগিঙৰ ছাত্ৰ-ছাত্ৰীৰ লেখাৰ দক্ষতা বৃদ্ধিৰ বাবে প্ৰেৰণাদায়ক হিচাপে উল্লেখ কৰা হৈছে?",
+      "options_asm": [
+        "ইণ্টাৰনেটত থকা সামগ্ৰীৰ প্ৰতি সঘনাই সঁহাৰি দিয়া",
+        "সমালোচনাৰ পৰা আঁতৰি থকাৰ হেঁপাহ",
+        "তেওঁলোকৰ দৰ্শকৰ প্ৰতি‍ আগ্ৰহ বজাই ৰখা",
+        "সহযোগিতাৰ প্ৰয়োজনীয়তা"
+      ],
+      "question_en": "Which of the following aspects of blogging is cited as a motivator for student’s to improve their writing skills?",
+      "options_en": [
+        "Frequently responding to materials on the internet",
+        "The urge to avoid criticism",
+        "Maintaining the interest of their audience",
+        "The need for collaboration"
+      ],
+      "correct_answer_en": "The urge to avoid criticism",
+      "predicted_answer_en": "The need for collaboration",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 2,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问学生提升写作的动机；正确 B=避免批评的冲动、预测 D=协作需要。属同义改写/语义推断错误；正确段落在 top-1。"
+      }
+    },
+    {
+      "qid": "asm_q0041",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.1794,
+      "raw_confidence": 0.6606,
+      "correct_option": "C",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.4859,
+        "B": 0.6606,
+        "C": 0.3726,
+        "D": 0.5793
+      },
+      "features": {
+        "qid": "asm_q0041",
+        "top1_score": 0.1017,
+        "top1_top2_gap": 0.0053,
+        "retrieval_entropy": 0.9982,
+        "path_length": 3.0,
+        "option_entropy": 0.9845,
+        "option_aggregate_score": 0.6606,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.1017
+        },
+        {
+          "passage_id": "asm_p0409",
+          "score": 0.0964
+        },
+        {
+          "passage_id": "asm_p0486",
+          "score": 0.0901
+        },
+        {
+          "passage_id": "asm_p0219",
+          "score": 0.0843
+        },
+        {
+          "passage_id": "asm_p0481",
+          "score": 0.0838
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0486",
+          "passage_id": "asm_p0486",
+          "evidence_snippet": "কিছুমান যুক্তৰাষ্ট্ৰীয় দেশত, যেনে আমেৰিকা আৰু কানাডাত যুক্তৰাষ্ট্ৰীয় আৰু স্থানীয় পৰ্যায়ত আয়কৰ উঠাই দিয়া হৈছে যাতে অঞ্চল অনুসৰি ব্ৰেকেট ভিন্ন ভিন্ন হ'ব পাৰে",
+          "score": 0.566667,
+          "depth": 1
+        },
+        {
+          "node_id": "n22",
+          "parent_id": "n3",
+          "action": "add:asm_p0409",
+          "passage_id": "asm_p0409",
+          "evidence_snippet": "হোষ্টেলৰ খাদ্য সমূহ সাধাৰণতে ডেকা মানুহৰ বাবে – কিছুমান আলহী যিবোৰৰ বয়স বিছ বছৰ – কিন্তু প্ৰায়ে তাতকৈ বয়সীয়া যাত্ৰীও তাতে দেখা যায়",
+          "score": 0.556234,
+          "depth": 2
+        },
+        {
+          "node_id": "n28",
+          "parent_id": "n22",
+          "action": "add:asm_p0012",
+          "passage_id": "asm_p0012",
+          "evidence_snippet": "1 ফিগাৰ চাওক৷ নিউক্লিয়াছ 2টা অনুৰ দ্বাৰা গঠিত - নিউট্ৰন আৰু প্ৰ'টন",
+          "score": 0.644545,
+          "depth": 3
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, তলৰ কোনটোৰ লগত AI প্ৰায়ে জড়িত?",
+      "options_asm": [
+        "গ্ৰাহক সেৱা",
+        "পৰিকল্পনা আৰু সময়সূচী",
+        "কল্পবিজ্ঞান",
+        "হাতৰ আখৰৰ স্বীকৃতি"
+      ],
+      "question_en": "According to the passage, which of the following is AI often associated with?",
+      "options_en": [
+        "Customer service",
+        "Planning and scheduling",
+        "Science fiction",
+        "Handwriting recognition"
+      ],
+      "correct_answer_en": "Science fiction",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 3,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": false,
+        "abstain_reasonable": "yes",
+        "review_note": "问 AI 常关联什么；正确 C=science fiction、强制预测 B=planning and scheduling 错误。正确段落未进 top-5 且置信度低（0.179），拒答避免错误。"
+      }
+    },
+    {
+      "qid": "asm_q0077",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.3128,
+      "raw_confidence": 0.8519,
+      "correct_option": "B",
+      "selected_option": "C",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.7676,
+        "B": 0.6708,
+        "C": 0.8519,
+        "D": 0.0
+      },
+      "features": {
+        "qid": "asm_q0077",
+        "top1_score": 0.1252,
+        "top1_top2_gap": 0.0408,
+        "retrieval_entropy": 0.9878,
+        "path_length": 3.0,
+        "option_entropy": 0.7891,
+        "option_aggregate_score": 0.8519,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0029",
+          "score": 0.1252
+        },
+        {
+          "passage_id": "asm_p0475",
+          "score": 0.0844
+        },
+        {
+          "passage_id": "asm_p0420",
+          "score": 0.081
+        },
+        {
+          "passage_id": "asm_p0411",
+          "score": 0.0775
+        },
+        {
+          "passage_id": "asm_p0465",
+          "score": 0.0762
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0029",
+          "passage_id": "asm_p0029",
+          "evidence_snippet": "যি কি নহওক, যদি আপুনি এটা সাময়িক সমাধান আশা নকৰে, তেতিয়া আমি ইয়াৰ মূল সমস্যাটো বিচৰা উচিত, আৰু  আমি সিঁহতক নিষ্ক্ৰিয় কৰিব লাগিব",
+          "score": 0.777778,
+          "depth": 1
+        },
+        {
+          "node_id": "n6",
+          "parent_id": "n1",
+          "action": "add:asm_p0475",
+          "passage_id": "asm_p0475",
+          "evidence_snippet": "বিমানবন্দৰ বা জনসমাগমৰ ওচৰত ড্ৰোন উৰোৱা প্ৰায়েই এটা বেয়া ধাৰণা, যদিওবা এইটো আপোনাৰ অঞ্চলত নিয়মবিৰুদ্ধ নহয়",
+          "score": 0.789205,
+          "depth": 2
+        },
+        {
+          "node_id": "n14",
+          "parent_id": "n6",
+          "action": "add:asm_p0411",
+          "passage_id": "asm_p0411",
+          "evidence_snippet": "এতিয়া সমগ্র দ্বীপপুঞ্জতে ব্যাপক ৰূপত উপলব্ধ,যাৱানিজ ব্যঞ্জনৰ বৈশিষ্ট্য হ'ল অতি কম পৰিমাণে সিদ্ধ, প্ৰধানকৈ ব্যৱহৃত বাদমজাতীয় মছলা, জলকীয়া, চেনী(বিশেষকৈ যাৱনিজ নাৰিকলৰ চেনী) তথা বিভিন্ন সুগন্ধিজাত মছলা",
+          "score": 0.83036,
+          "depth": 3
+        }
+      ],
+      "question_asm": "কি কম পৰিমাণে লোৱাটো গ’ল্ফৰ লক্ষ্য?",
+      "options_asm": [
+        "বলৰ সংখ্যা",
+        "ষ্ট’কৰ সংখ্যা",
+        "সময়",
+        "গাঁত"
+      ],
+      "question_en": "The goal of golf is to take the least amount of what?",
+      "options_en": [
+        "Balls",
+        "Stokes",
+        "Time",
+        "Holes"
+      ],
+      "correct_answer_en": "Stokes",
+      "predicted_answer_en": "Time",
+      "auto_suggestion": "retrieval_miss",
+      "review_id": 4,
+      "annotation": {
+        "error_type": "retrieval_miss",
+        "retrieval_ok": false,
+        "abstain_reasonable": "na",
+        "review_note": "问高尔夫目标最少用什么；正确 B=Stokes、预测 C=Time。正确段落未进 top-5，错答且置信度 0.313 刚过阈值。"
+      }
+    },
+    {
+      "qid": "asm_q0084",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.2859,
+      "raw_confidence": 1.0,
+      "correct_option": "B",
+      "selected_option": "C",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 2,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.8537,
+        "B": 0.5079,
+        "C": 1.0,
+        "D": 0.4194
+      },
+      "features": {
+        "qid": "asm_q0084",
+        "top1_score": 0.3173,
+        "top1_top2_gap": 0.0875,
+        "retrieval_entropy": 0.9498,
+        "path_length": 1.0,
+        "option_entropy": 0.9566,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0070",
+          "score": 0.3173
+        },
+        {
+          "passage_id": "asm_p0048",
+          "score": 0.2298
+        },
+        {
+          "passage_id": "asm_p0135",
+          "score": 0.1568
+        },
+        {
+          "passage_id": "asm_p0209",
+          "score": 0.1174
+        },
+        {
+          "passage_id": "asm_p0025",
+          "score": 0.115
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n2",
+          "parent_id": "n0",
+          "action": "add:asm_p0048",
+          "passage_id": "asm_p0048",
+          "evidence_snippet": "হাজাৰ হাজাৰ বছৰ ধৰি মানুহে পৰিৱৰ্ধনৰ বাবে লেঞ্চৰ ব্যৱহাৰ কৰি আহিছে",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "কিমান দিনৰ পৰা মানুহে লেন্স ব্যৱহাৰ কৰি পৰিবর্ধন কৰি আহিছে?",
+      "options_asm": [
+        "এক হাজাৰ বছৰ ধৰি",
+        "১৬শ শতিকাৰ শেষৰ ফালৰ পৰা",
+        "হাজাৰ হাজাৰ বছৰ ধৰি",
+        "১৬শ শতিকাৰ আৰম্ভণিৰ পৰা"
+      ],
+      "question_en": "How long have humans been magnifying objects using lenses?",
+      "options_en": [
+        "For a thousand years",
+        "Since the late 16th century",
+        "For thousands of years",
+        "Since the early 16th century"
+      ],
+      "correct_answer_en": "Since the late 16th century",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 5,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": true,
+        "abstain_reasonable": "yes",
+        "review_note": "问人类用透镜放大物体的历史；正确 B=16 世纪末以来、强制预测 C=数千年 错误；置信度 0.286 低于阈值，拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0086",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.3903,
+      "raw_confidence": 1.0,
+      "correct_option": "A",
+      "selected_option": "C",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.8333,
+        "B": 0.3529,
+        "C": 1.0,
+        "D": 0.3333
+      },
+      "features": {
+        "qid": "asm_q0086",
+        "top1_score": 0.1402,
+        "top1_top2_gap": 0.0223,
+        "retrieval_entropy": 0.9894,
+        "path_length": 1.0,
+        "option_entropy": 0.9202,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0050",
+          "score": 0.1402
+        },
+        {
+          "passage_id": "asm_p0016",
+          "score": 0.1178
+        },
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.0971
+        },
+        {
+          "passage_id": "asm_p0475",
+          "score": 0.0929
+        },
+        {
+          "passage_id": "asm_p0074",
+          "score": 0.0849
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0050",
+          "passage_id": "asm_p0050",
+          "evidence_snippet": "এইটো সাধাৰণ অভ্যাস হৈ পৰিছিল, কিন্তু লোহাই গাড়ীকেইখনৰ কাঠৰ চকাকেইটাত বেছিকৈ দাগ লগাইছিল",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, প্ৰথমে লোহা কিহৰ বাবে ব্যৱহাৰ কৰা হৈছিল?",
+      "options_asm": [
+        "ক্ৰছটাইজ",
+        "ৱেগনৱে’জ",
+        "চকা",
+        "ৰেল লাইন"
+      ],
+      "question_en": "According to the passage, what was iron used for first?",
+      "options_en": [
+        "Crossties",
+        "Wagonways",
+        "Wheels",
+        "Rails"
+      ],
+      "correct_answer_en": "Crossties",
+      "predicted_answer_en": "Wheels",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 6,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问铁最早的用途；正确 A=Crossties、预测 C=Wheels。正确段落在 top-1，但选项—证据匹配选了错误项（时间/语义关系未区分）。"
+      }
+    },
+    {
+      "qid": "asm_q0112",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.3515,
+      "raw_confidence": 0.9078,
+      "correct_option": "D",
+      "selected_option": "D",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.757,
+        "B": 0.7179,
+        "C": 0.7534,
+        "D": 0.9078
+      },
+      "features": {
+        "qid": "asm_q0112",
+        "top1_score": 0.2231,
+        "top1_top2_gap": 0.0809,
+        "retrieval_entropy": 0.9277,
+        "path_length": 1.0,
+        "option_entropy": 0.997,
+        "option_aggregate_score": 0.9078,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0064",
+          "score": 0.2231
+        },
+        {
+          "passage_id": "asm_p0065",
+          "score": 0.1422
+        },
+        {
+          "passage_id": "asm_p0131",
+          "score": 0.0747
+        },
+        {
+          "passage_id": "asm_p0358",
+          "score": 0.0739
+        },
+        {
+          "passage_id": "asm_p0285",
+          "score": 0.0724
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0131",
+          "passage_id": "asm_p0131",
+          "evidence_snippet": "\"\"প্ৰথমতে তেওঁ হেঙুল বৰ্ণমালাক শুনমিন জেংগুম নাম দিছিল, যাৰ অৰ্থ হ'ল \"\"\"\"মানুহক নিৰ্দেশনা দিয়াৰ বাবে সঠিক শব্দ\"\"\"\"",
+          "score": 0.983653,
+          "depth": 1
+        }
+      ],
+      "question_asm": "তলৰ কোনটো টোপনিৰ বাধাৰ সঠিক বৰ্ণনা নহয়?",
+      "options_asm": [
+        "ই জৈৱিক ছন্দৰ ওপৰত ভিত্তি কৰি হ’ব পাৰে ",
+        "লক্ষ্য হৈছে নিজকে সম্পূৰ্ণৰূপে জগাই নোলোৱা",
+        "এই প্ৰক্ৰিয়াটো আপোনাৰ স্বাভাৱিক টোপনিৰ সময়ছোৱাত হয়",
+        "সাৰ পোৱাৰ পাছত দুঘণ্টাৰ ভিতৰত পুনৰ শুই পৰাটোৱেই লক্ষ্য"
+      ],
+      "question_en": "Which of the following is not an accurate description of sleep interruption?",
+      "options_en": [
+        "It can be based on biorhythm ",
+        "The goal is to not wake yourself fully",
+        "The process takes place during your normal sleep period",
+        "After awakening, the goal is to fall back to sleep within two hours"
+      ],
+      "correct_answer_en": "After awakening, the goal is to fall back to sleep within two hours",
+      "predicted_answer_en": "After awakening, the goal is to fall back to sleep within two hours",
+      "auto_suggestion": "correct",
+      "review_id": 7,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（not accurate）；极性识别与反转正确，选中 D，回答正确。"
+      }
+    },
+    {
+      "qid": "asm_q0125",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.4264,
+      "raw_confidence": 1.0,
+      "correct_option": "B",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.1667,
+        "B": 1.0,
+        "C": 0.5952,
+        "D": 0.6667
+      },
+      "features": {
+        "qid": "asm_q0125",
+        "top1_score": 0.1198,
+        "top1_top2_gap": 0.0241,
+        "retrieval_entropy": 0.9965,
+        "path_length": 1.0,
+        "option_entropy": 0.9008,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0072",
+          "score": 0.1198
+        },
+        {
+          "passage_id": "asm_p0016",
+          "score": 0.0957
+        },
+        {
+          "passage_id": "asm_p0105",
+          "score": 0.0944
+        },
+        {
+          "passage_id": "asm_p0432",
+          "score": 0.0923
+        },
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.091
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0072",
+          "passage_id": "asm_p0072",
+          "evidence_snippet": "\"উনৈশ আৰু বিংশ শতিকাত বহু দীঘলীয়া  সময়ৰ বাবে,নিউজিলেণ্ডৰ প্ৰথম বাসিন্দা আছিল মাঅʼৰি জনগণ বুলি বিশ্বাস কৰিছিল , যাৰ চিকাৰ কৰিছিল মাঅʼজ নামৰ এটা প্ৰকাণ্ড চৰায়ে",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, মাঅ’জ চিকাৰ কৰা গোটটো কোনটো স্থানৰ প্ৰথম বাসিন্দা আছিল?",
+      "options_asm": [
+        "মূল ভূখণ্ড",
+        "নিউজিলেণ্ড",
+        "চাথাম দ্বীপপুঞ্জ",
+        "পলিনেছিয়া"
+      ],
+      "question_en": "According to the passage, the group that hunted moas were the first inhabitants of which location?",
+      "options_en": [
+        "The Mainland",
+        "New Zealand",
+        "The Chatham Islands",
+        "Polynesia"
+      ],
+      "correct_answer_en": "New Zealand",
+      "predicted_answer_en": "New Zealand",
+      "auto_suggestion": "correct",
+      "review_id": 8,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问狩猎恐鸟者的发源地；正确 B=New Zealand，top-1 命中并答对。"
+      }
+    },
+    {
+      "qid": "asm_q0147",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.3346,
+      "raw_confidence": 0.8889,
+      "correct_option": "D",
+      "selected_option": "A",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 3,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.8889,
+        "B": 0.8333,
+        "C": 0.7778,
+        "D": 0.7051
+      },
+      "features": {
+        "qid": "asm_q0147",
+        "top1_score": 0.1038,
+        "top1_top2_gap": 0.0027,
+        "retrieval_entropy": 0.9953,
+        "path_length": 1.0,
+        "option_entropy": 0.9974,
+        "option_aggregate_score": 0.8889,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0016",
+          "score": 0.1038
+        },
+        {
+          "passage_id": "asm_p0400",
+          "score": 0.101
+        },
+        {
+          "passage_id": "asm_p0084",
+          "score": 0.0902
+        },
+        {
+          "passage_id": "asm_p0161",
+          "score": 0.0778
+        },
+        {
+          "passage_id": "asm_p0160",
+          "score": 0.0776
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n4",
+          "parent_id": "n0",
+          "action": "add:asm_p0161",
+          "passage_id": "asm_p0161",
+          "evidence_snippet": "বেণ্ডটোৰ পৰিচালনা কোম্পানী, এইছকে মেনেজমেণ্ট আইএনচিয়ে ২০ ছেপ্তেম্বৰত বাতিল কৰাৰ সময়ত কোনো প্ৰাৰম্ভিক কাৰণ দিয়া নাছিল, কিন্ত পাছদিনা যুক্তিপূৰ্ণ কাৰণ দেখুৱাইছিল",
+          "score": 0.987654,
+          "depth": 1
+        }
+      ],
+      "question_asm": "তলৰ কোনটো প’লেণ্ডত হোৱা বিদ্ৰোহৰ কাৰণ নাছিল?",
+      "options_asm": [
+        "সাম্যবাদ ",
+        "খাদ্যৰ নাটনি",
+        "মজুৰি কৰ্তন",
+        "ৱালাডাইশ্ল গ’মুলকাৰ নিযুক্তি"
+      ],
+      "question_en": "Which of the following was not a cause of the riots in Poland?",
+      "options_en": [
+        "Communism ",
+        "Food shortages",
+        "Wage cuts",
+        "The appointment of Wladyslaw Gomulka"
+      ],
+      "correct_answer_en": "The appointment of Wladyslaw Gomulka",
+      "predicted_answer_en": "Communism ",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 9,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（not a cause）；极性识别正确，但错误地把 A=Communism 当作最不受支持项，正确不实项为 D=任命 Gomulka；正确段落在 top-5。"
+      }
+    },
+    {
+      "qid": "asm_q0174",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.4134,
+      "raw_confidence": 0.8739,
+      "correct_option": "A",
+      "selected_option": "C",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.7901,
+        "B": 0.8333,
+        "C": 0.8739,
+        "D": 0.7607
+      },
+      "features": {
+        "qid": "asm_q0174",
+        "top1_score": 0.1283,
+        "top1_top2_gap": 0.0587,
+        "retrieval_entropy": 0.965,
+        "path_length": 1.0,
+        "option_entropy": 0.999,
+        "option_aggregate_score": 0.8739,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0099",
+          "score": 0.1283
+        },
+        {
+          "passage_id": "asm_p0185",
+          "score": 0.0696
+        },
+        {
+          "passage_id": "asm_p0338",
+          "score": 0.0639
+        },
+        {
+          "passage_id": "asm_p0240",
+          "score": 0.0599
+        },
+        {
+          "passage_id": "asm_p0297",
+          "score": 0.055
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0338",
+          "passage_id": "asm_p0338",
+          "evidence_snippet": "” তেওঁ এই মন্তব্য দিয়া সত্ত্বেও কৈছিল যে তেওঁ লণ্ডনত হ’ব লগা অলিম্পিক ২০১২ত ব্রিটিছ প্রতিযোগীসকলক সমর্থন কৰিব",
+          "score": 0.972729,
+          "depth": 1
+        }
+      ],
+      "question_asm": "দ্ৰাকগ্যাল ডজং সম্পৰ্কে কোনটো বক্তব্য সঁচা নহয়?",
+      "options_asm": [
+        "তিব্বত-মংগোলীয় বাহিনীৰ বিজয় উদযাপনৰ উদ্দেশ্যে নিৰ্মাণ কৰা হৈছিল",
+        "ভূটানত অৱস্থিত",
+        "অগ্নিকাণ্ডত দুৰ্গৰ বহু ধ্বংসাৱশেষ ধ্বংস হয়",
+        "ইয়াৰ সৃষ্টি কৰিছিল ঝাবড্ৰান নাৱান নামগ্যালে"
+      ],
+      "question_en": "Which statement about The Drukgyal Dzong is not true?",
+      "options_en": [
+        "It was built to celebrate the victory of the Tibetan-Mongol forces",
+        "It’s located in Bhutan",
+        "A fire destroyed many of the fortress’s relics",
+        "It was created by Zhabdrung Ngawang Namgyel"
+      ],
+      "correct_answer_en": "It was built to celebrate the victory of the Tibetan-Mongol forces",
+      "predicted_answer_en": "A fire destroyed many of the fortress’s relics",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 10,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（not true）关于 Drukgyal Dzong；极性正确但选了 C=火灾损毁文物，正确不实陈述为 A=为庆祝藏蒙军队胜利而建；事实核验/否定约束理解不足。"
+      }
+    },
+    {
+      "qid": "asm_q0180",
+      "status": "abstained_correct",
+      "correct": true,
+      "abstain": true,
+      "calibrated_confidence": 0.2304,
+      "raw_confidence": 0.7931,
+      "correct_option": "C",
+      "selected_option": "C",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 4,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.5528,
+        "B": 0.63,
+        "C": 0.7931,
+        "D": 0.6
+      },
+      "features": {
+        "qid": "asm_q0180",
+        "top1_score": 0.2832,
+        "top1_top2_gap": 0.068,
+        "retrieval_entropy": 0.8805,
+        "path_length": 1.0,
+        "option_entropy": 0.9931,
+        "option_aggregate_score": 0.7931,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0198",
+          "score": 0.2832
+        },
+        {
+          "passage_id": "asm_p0279",
+          "score": 0.2152
+        },
+        {
+          "passage_id": "asm_p0340",
+          "score": 0.0721
+        },
+        {
+          "passage_id": "asm_p0102",
+          "score": 0.0715
+        },
+        {
+          "passage_id": "asm_p0167",
+          "score": 0.0684
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n4",
+          "parent_id": "n0",
+          "action": "add:asm_p0102",
+          "passage_id": "asm_p0102",
+          "evidence_snippet": "সাধাৰণতে পৰীক্ষা কৰা ৰাসায়নিক তত্ত্বটোত উপস্থিত থকা হাইড্ৰজেন আয়নৰ পৰিমানে তাৰ অম্লতাৰ স্তৰ নিৰ্ণয় কৰে",
+          "score": 0.866231,
+          "depth": 1
+        }
+      ],
+      "question_asm": "ৰাসায়নিক পদাৰ্থৰ পি.এইচ স্তৰ কেনেকৈ জুখিব পাৰি?",
+      "options_asm": [
+        "ৰাসায়নিক পদাৰ্থটো কিমান ক্ষাৰকীয় বা অম্লীয়",
+        "ৰাসায়নিক পদাৰ্থটোত কিমান প্ৰ’টন আছে",
+        "ৰাসায়নিক পদাৰ্থটোত হাইড্ৰজেন আয়নৰ পৰিমাণ",
+        "ৰাসায়নিক পদাৰ্থটোত কিমান ইলেক্ট্ৰন আছে "
+      ],
+      "question_en": "How is the pH level of a chemical measured?",
+      "options_en": [
+        "How basic or acidic the chemical is",
+        "How many protons are in the chemical",
+        "The amount of Hydrogen ions in the chemical",
+        "How many electrons are in the chemical "
+      ],
+      "correct_answer_en": "The amount of Hydrogen ions in the chemical",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_overcautious",
+      "review_id": 11,
+      "annotation": {
+        "error_type": "abstain_overcautious",
+        "retrieval_ok": true,
+        "abstain_reasonable": "no",
+        "review_note": "问 pH 的测量本质；强制预测 C=氢离子量正确，但置信度 0.230<阈值 0.302 被拒答；正确段落在 top-5（rank 2），属过度拒答。"
+      }
+    },
+    {
+      "qid": "asm_q0181",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.3685,
+      "raw_confidence": 1.0,
+      "correct_option": "D",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 1.0,
+        "B": 0.1667,
+        "C": 0.7619,
+        "D": 0.5
+      },
+      "features": {
+        "qid": "asm_q0181",
+        "top1_score": 0.2144,
+        "top1_top2_gap": 0.0505,
+        "retrieval_entropy": 0.9243,
+        "path_length": 1.0,
+        "option_entropy": 0.8932,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0102",
+          "score": 0.2144
+        },
+        {
+          "passage_id": "asm_p0140",
+          "score": 0.1639
+        },
+        {
+          "passage_id": "asm_p0016",
+          "score": 0.1128
+        },
+        {
+          "passage_id": "asm_p0141",
+          "score": 0.0639
+        },
+        {
+          "passage_id": "asm_p0327",
+          "score": 0.056
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0102",
+          "passage_id": "asm_p0102",
+          "evidence_snippet": "হাইড্ৰ'জেন আয়নসমূহ হৈছে এনে প্ৰ'টন যাৰ ইলেক্ট্ৰ'নে সিঁহতক কাঢ়ি লৈছিল (কাৰণ হাইড্ৰ'জেন পৰমাণুসমূহত 1 প্ৰ'টন আৰু 1 ইলেক্ট্ৰ'ন থাকে)৷",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "হাইড্ৰজেন আয়নৰ পৰা কি আঁতৰোৱা হৈছিল?",
+      "options_asm": [
+        "প্ৰ’টন",
+        "পি এইচ",
+        "ক্ষাৰকীয়",
+        "ইলেকট্ৰন"
+      ],
+      "question_en": "What was removed from Hydrogen ions?",
+      "options_en": [
+        "Protons",
+        "pH",
+        "Alkaline",
+        "Electrons"
+      ],
+      "correct_answer_en": "Electrons",
+      "predicted_answer_en": "Protons",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 12,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问氢离子被移走什么；正确 D=Electrons、预测 A=Protons。正确段落在 top-1，属概念/语义推断错误。"
+      }
+    },
+    {
+      "qid": "asm_q0193",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.3898,
+      "raw_confidence": 1.0,
+      "correct_option": "C",
+      "selected_option": "C",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.6667,
+        "B": 0.2895,
+        "C": 1.0,
+        "D": 0.451
+      },
+      "features": {
+        "qid": "asm_q0193",
+        "top1_score": 0.1597,
+        "top1_top2_gap": 0.0371,
+        "retrieval_entropy": 0.9941,
+        "path_length": 1.0,
+        "option_entropy": 0.9298,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0059",
+          "score": 0.1597
+        },
+        {
+          "passage_id": "asm_p0480",
+          "score": 0.1225
+        },
+        {
+          "passage_id": "asm_p0333",
+          "score": 0.1209
+        },
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.1166
+        },
+        {
+          "passage_id": "asm_p0109",
+          "score": 0.1081
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0059",
+          "passage_id": "asm_p0059",
+          "evidence_snippet": "\"সমাজিকৰণৰ প্ৰয়োজনীয়তাৰ বিষয়ে এটা আটাইতকৈ সাধাৰণ উদাহৰণ হ'ল কিছুমান লৰা ছোৱালীৰ দুৰ্ভাগ্যজনক ঘটনাৰ ওপৰত দৃষ্টি আকৰ্ষণ কৰা, যিয়ে গুৰুত্বহীনতাৰ, দুৰ্ভাগ্যৰ মাজেৰৰ, নাইবা ইচ্ছাকৃত দুৰ্ব্যৱহাৰৰ ফলত ডাঙৰ দীঘল হওঁতে কোনো ডাঙৰ লোকে সামাজিক সম্পৰ্ক স্থাপন কৰা নাছিল",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, কিছুমান জীৱ-জন্তুৰ কি নাই?",
+      "options_asm": [
+        "কোষ",
+        "হজম কৰাৰ ক্ষমতা",
+        "মগজু",
+        "আহাৰ খাব পৰা ক্ষমতা"
+      ],
+      "question_en": "According to the passage, what do some animals not have?",
+      "options_en": [
+        "Cells",
+        "The ability to digest",
+        "Brains",
+        "The ability to eat"
+      ],
+      "correct_answer_en": "Brains",
+      "predicted_answer_en": "Brains",
+      "auto_suggestion": "correct",
+      "review_id": 13,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": false,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（animals not have）；极性正确并答对 C=Brains；但正确段落未进 top-5，属依赖其他证据的偶然正确。"
+      }
+    },
+    {
+      "qid": "asm_q0200",
+      "status": "abstained_correct",
+      "correct": true,
+      "abstain": true,
+      "calibrated_confidence": 0.2163,
+      "raw_confidence": 0.9681,
+      "correct_option": "B",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 2,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.6909,
+        "B": 0.9681,
+        "C": 0.7482,
+        "D": 0.4239
+      },
+      "features": {
+        "qid": "asm_q0200",
+        "top1_score": 0.1945,
+        "top1_top2_gap": 0.0262,
+        "retrieval_entropy": 0.9244,
+        "path_length": 3.0,
+        "option_entropy": 0.9718,
+        "option_aggregate_score": 0.9681,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0073",
+          "score": 0.1945
+        },
+        {
+          "passage_id": "asm_p0112",
+          "score": 0.1682
+        },
+        {
+          "passage_id": "asm_p0121",
+          "score": 0.0716
+        },
+        {
+          "passage_id": "asm_p0170",
+          "score": 0.0697
+        },
+        {
+          "passage_id": "asm_p0371",
+          "score": 0.0608
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n2",
+          "parent_id": "n0",
+          "action": "add:asm_p0112",
+          "passage_id": "asm_p0112",
+          "evidence_snippet": "অধিকাংশ পতংগৰ দেহটোৰ সৈতে সিঁহতৰ পাছৰ পাখিসমূহ ভাঁজ কৰিবলৈ সক্ষম হোৱাৰ সুবিধা থাকে৷ এইটোৱে সিহঁতক চিকাৰীৰ পৰা লুকাবলৈ বিস্তৃত সৰু সৰু ঠাই প্ৰদান কৰে",
+          "score": 0.954733,
+          "depth": 1
+        },
+        {
+          "node_id": "n9",
+          "parent_id": "n2",
+          "action": "add:asm_p0371",
+          "passage_id": "asm_p0371",
+          "evidence_snippet": "কিছুমান বুটত ষ্টাড থাকে আৰু পিছল ঠাইত খোপনি পুতিবলৈ লগাই ল'ব পৰা ষ্টাড পোৱা যায় যিবোৰ প্ৰায়বোৰ জোতা, বুট, হীল বা হীল আৰু ছ'লৰ সকলোৰে বাবে উপযোগী",
+          "score": 0.944594,
+          "depth": 2
+        },
+        {
+          "node_id": "n16",
+          "parent_id": "n9",
+          "action": "add:asm_p0170",
+          "passage_id": "asm_p0170",
+          "evidence_snippet": "তেওঁৰ 2 ঘণ্টীয়া ভাষণ কালত তেওঁ কৈছিল যে, “আজি এপলে ফোনটো পুনৰাৱিষ্কাৰ কৰিবলৈ গৈ আছে",
+          "score": 0.955301,
+          "depth": 3
+        }
+      ],
+      "question_asm": "পতংগ এটাৰ ডেউকা পিছলৈ ভাঁজ কৰিব পৰা ক্ষমতাই তলৰ কোনটো বাঢ়ি যায়?",
+      "options_asm": [
+        "খাদ্য যোগান",
+        "লুকাবলৈ ঠাই",
+        "সংগী বিচাৰি উলিওৱা",
+        "উৰণৰ গতি"
+      ],
+      "question_en": "An insect’s ability to fold their wings back increases which of the following?",
+      "options_en": [
+        "Food supply",
+        "Hiding spaces",
+        "Finding mates",
+        "Flight speed"
+      ],
+      "correct_answer_en": "Hiding spaces",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_overcautious",
+      "review_id": 14,
+      "annotation": {
+        "error_type": "abstain_overcautious",
+        "retrieval_ok": true,
+        "abstain_reasonable": "no",
+        "review_note": "问昆虫折翅能力增加什么；强制预测 B=Hiding spaces 正确，置信度 0.216 低于阈值被拒答；正确段落 rank 2，属过度拒答。"
+      }
+    },
+    {
+      "qid": "asm_q0201",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.3832,
+      "raw_confidence": 0.9333,
+      "correct_option": "B",
+      "selected_option": "B",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.6667,
+        "B": 0.9333,
+        "C": 0.7333,
+        "D": 0.6667
+      },
+      "features": {
+        "qid": "asm_q0201",
+        "top1_score": 0.1664,
+        "top1_top2_gap": 0.0592,
+        "retrieval_entropy": 0.9831,
+        "path_length": 1.0,
+        "option_entropy": 0.9926,
+        "option_aggregate_score": 0.9333,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0112",
+          "score": 0.1664
+        },
+        {
+          "passage_id": "asm_p0026",
+          "score": 0.1072
+        },
+        {
+          "passage_id": "asm_p0035",
+          "score": 0.1051
+        },
+        {
+          "passage_id": "asm_p0053",
+          "score": 0.0946
+        },
+        {
+          "passage_id": "asm_p0435",
+          "score": 0.0911
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n2",
+          "parent_id": "n0",
+          "action": "add:asm_p0026",
+          "passage_id": "asm_p0026",
+          "evidence_snippet": "ওপৰত উল্লেখ কৰা ধৰণে জ্ঞান অৰ্জন কৰা আৰু শিকাৰ ক্ষমতা এনেধৰণে সলনি হৈছে যে জ্ঞান অৰ্জনৰ নূন্যতম হাৰ সলনি হৈছে",
+          "score": 0.991111,
+          "depth": 1
+        }
+      ],
+      "question_asm": "তলৰ কোনটোক পোক-পতংগৰ উৰণ ক্ষমতাৰ দ্বাৰা কিবা প্ৰভাৱিত কৰিব বুলি অংশটোত উল্লেখ কৰা হোৱা নাই?",
+      "options_asm": [
+        "প্ৰজনন",
+        "জীৱনকাল",
+        "খাদ্য সংগ্ৰহ",
+        "দক্ষতা"
+      ],
+      "question_en": "Which of the following is not mentioned in the passage as something affected by an insect’s flying ability?",
+      "options_en": [
+        "Reproduction",
+        "Life span",
+        "Food gathering",
+        "Efficiency"
+      ],
+      "correct_answer_en": "Life span",
+      "predicted_answer_en": "Life span",
+      "auto_suggestion": "correct",
+      "review_id": 15,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（not mentioned）；极性识别正确，答对 B=Life span。"
+      }
+    },
+    {
+      "qid": "asm_q0210",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.2427,
+      "raw_confidence": 0.6667,
+      "correct_option": "D",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.6667,
+        "B": 0.5833,
+        "C": 0.1667,
+        "D": 0.4444
+      },
+      "features": {
+        "qid": "asm_q0210",
+        "top1_score": 0.3886,
+        "top1_top2_gap": 0.1643,
+        "retrieval_entropy": 0.901,
+        "path_length": 1.0,
+        "option_entropy": 0.9302,
+        "option_aggregate_score": 0.6667,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0117",
+          "score": 0.3886
+        },
+        {
+          "passage_id": "asm_p0324",
+          "score": 0.2243
+        },
+        {
+          "passage_id": "asm_p0283",
+          "score": 0.1173
+        },
+        {
+          "passage_id": "asm_p0416",
+          "score": 0.1014
+        },
+        {
+          "passage_id": "asm_p0419",
+          "score": 0.1008
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0117",
+          "passage_id": "asm_p0117",
+          "evidence_snippet": "তুৰ্কীৰ মাটিকালি, হ্ৰদক ধৰি, ৭৮৩,৫৬২ বৰ্গ কিলোমিটাৰ ( ৩০০,৯৪৮ বৰ্গ মাইল) মাটিকালি আগুৰি আছে, তাৰ ভিতৰত   ৭৫৫,৬৮৮ বৰ্গ কিলোমিটাৰ (২৯১,৭৭৩ বৰ্গ মাইল) মাটিকালি দক্ষিণ পশ্চিম এছিয়াত আছে আৰু ২৩,৭৬৪ বৰ্গ কিলোমিটাৰ (৯,১৭৪ বৰ্গ মাইল) ইউৰোপ মহাদেশত আছে",
+          "score": 0.666667,
+          "depth": 1
+        }
+      ],
+      "question_asm": "তুৰ্কীৰ মুঠ এলেকাৰ কিমান বৰ্গ কিলোমিটাৰ ইউৰোপত আছে?",
+      "options_asm": [
+        "৯১৭৪",
+        "৭৫৫৬৮৮",
+        "১৬০০",
+        "২৩৭৬৪"
+      ],
+      "question_en": "How many square kilometers of Turkey’s total area are in Europe?",
+      "options_en": [
+        "9174",
+        "755688",
+        "1600",
+        "23764"
+      ],
+      "correct_answer_en": "23764",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 16,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": true,
+        "abstain_reasonable": "yes",
+        "review_note": "问土耳其在欧洲的面积；正确 D=23764、强制预测 A=9174。数值选项混淆，但置信度 0.243 低，拒答避免错误。"
+      }
+    },
+    {
+      "qid": "asm_q0216",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.348,
+      "raw_confidence": 1.0,
+      "correct_option": "A",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 1.0,
+        "B": 0.7143,
+        "C": 1.0,
+        "D": 1.0
+      },
+      "features": {
+        "qid": "asm_q0216",
+        "top1_score": 0.1698,
+        "top1_top2_gap": 0.0283,
+        "retrieval_entropy": 0.9592,
+        "path_length": 1.0,
+        "option_entropy": 0.9932,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0120",
+          "score": 0.1698
+        },
+        {
+          "passage_id": "asm_p0415",
+          "score": 0.1415
+        },
+        {
+          "passage_id": "asm_p0174",
+          "score": 0.0835
+        },
+        {
+          "passage_id": "asm_p0016",
+          "score": 0.0802
+        },
+        {
+          "passage_id": "asm_p0218",
+          "score": 0.0672
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0120",
+          "passage_id": "asm_p0120",
+          "evidence_snippet": "মহেঞ্জো-দাৰো আৰু হৰপ্পাৰ নগৰসমূহৰ প্ৰায় প্ৰত্যেকটো ঘৰত অত্যাধুনিক পাইখানা আছিল, যাক এটা জটিল নৰ্দমা প্ৰণালীৰ সৈতে সংযোগ কৰা আছিল",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "নিম্নলিখিত কোনটো স্থানত উন্নত নৰ্দমা প্ৰণালী পোৱা গৈছিল?",
+      "options_asm": [
+        "হৰপ্পা",
+        "চেণ্টৰিনি",
+        "ইজিপ্ত ",
+        "চীন"
+      ],
+      "question_en": "In which of the following locations were advanced sewage systems found?",
+      "options_en": [
+        "Harappa",
+        "Santorini",
+        "Egypt ",
+        "China"
+      ],
+      "correct_answer_en": "Harappa",
+      "predicted_answer_en": "Harappa",
+      "auto_suggestion": "correct",
+      "review_id": 17,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问先进排水系统发现地；正确 A=Harappa，答对。"
+      }
+    },
+    {
+      "qid": "asm_q0243",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.6478,
+      "raw_confidence": 1.0,
+      "correct_option": "C",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.1333,
+        "B": 1.0,
+        "C": 1.0,
+        "D": 0.0
+      },
+      "features": {
+        "qid": "asm_q0243",
+        "top1_score": 0.3818,
+        "top1_top2_gap": 0.2579,
+        "retrieval_entropy": 0.898,
+        "path_length": 1.0,
+        "option_entropy": 0.6374,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0136",
+          "score": 0.3818
+        },
+        {
+          "passage_id": "asm_p0134",
+          "score": 0.1239
+        },
+        {
+          "passage_id": "asm_p0137",
+          "score": 0.1207
+        },
+        {
+          "passage_id": "asm_p0405",
+          "score": 0.1083
+        },
+        {
+          "passage_id": "asm_p0453",
+          "score": 0.1072
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0136",
+          "passage_id": "asm_p0136",
+          "evidence_snippet": "সমগ্ৰ সূৰ্যটো গেছ, জুই আৰু আয়নীভূত গেছৰ দ্বাৰা গঠিত",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "আপুনি সূৰ্যৰ কেন্দ্ৰৰ পৰা যিমানে আগবাঢ়িব, সিমানে কি পাতল হয়?",
+      "options_asm": [
+        "প্লাজমা",
+        "জুই",
+        "গেছ",
+        "আৱৰণ"
+      ],
+      "question_en": "What becomes thinner the further you move from the Sun’s center?",
+      "options_en": [
+        "Plasma",
+        "Fire",
+        "Gas",
+        "Crust"
+      ],
+      "correct_answer_en": "Gas",
+      "predicted_answer_en": "Fire",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 18,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问离太阳中心越远什么变薄；正确 C=Gas、预测 B=Fire，置信度高达 0.648；正确段落在 top-1，语义推断失败。"
+      }
+    },
+    {
+      "qid": "asm_q0254",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.3806,
+      "raw_confidence": 1.0,
+      "correct_option": "A",
+      "selected_option": "C",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.6333,
+        "B": 0.0,
+        "C": 1.0,
+        "D": 1.0
+      },
+      "features": {
+        "qid": "asm_q0254",
+        "top1_score": 0.1502,
+        "top1_top2_gap": 0.0039,
+        "retrieval_entropy": 0.9935,
+        "path_length": 1.0,
+        "option_entropy": 0.7777,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0141",
+          "score": 0.1502
+        },
+        {
+          "passage_id": "asm_p0075",
+          "score": 0.1463
+        },
+        {
+          "passage_id": "asm_p0026",
+          "score": 0.1142
+        },
+        {
+          "passage_id": "asm_p0453",
+          "score": 0.1116
+        },
+        {
+          "passage_id": "asm_p0216",
+          "score": 0.1075
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0141",
+          "passage_id": "asm_p0141",
+          "evidence_snippet": "যদিও ইয়াৰ ভৌতিক অৱস্থা সলনি হোৱাৰ সম্ভাৱনা থাকিলেও ইয়াৰ ৰাসায়নিক অৱস্থা একেই থাকে",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "যেতিয়া পানীয়ে ৰূপ সলনি কৰে, কি একে থাকে?",
+      "options_asm": [
+        "আণৱিক গাঁথনি",
+        "ঘনত্ব",
+        "ভৌতিক অৱস্থা",
+        "তৰল নাইট্ৰ’জেন"
+      ],
+      "question_en": "When water changes forms, what will remain the same?",
+      "options_en": [
+        "Molecular structure",
+        "Density",
+        "Physical state",
+        "Liquid nitrogen"
+      ],
+      "correct_answer_en": "Molecular structure",
+      "predicted_answer_en": "Physical state",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 19,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问水改变形态时什么不变；正确 A=分子结构、预测 C=物理状态；正确段落在 top-1，概念理解错误。"
+      }
+    },
+    {
+      "qid": "asm_q0271",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.5754,
+      "raw_confidence": 0.8077,
+      "correct_option": "D",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.4444,
+        "B": 0.8077,
+        "C": 0.7847,
+        "D": 0.4599
+      },
+      "features": {
+        "qid": "asm_q0271",
+        "top1_score": 0.1028,
+        "top1_top2_gap": 0.0065,
+        "retrieval_entropy": 0.9974,
+        "path_length": 3.0,
+        "option_entropy": 0.9722,
+        "option_aggregate_score": 0.8077,
+        "evidence_consistency": 0.6667,
+        "support_count": 2.0,
+        "conflict_count": 1.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.1028
+        },
+        {
+          "passage_id": "asm_p0127",
+          "score": 0.0963
+        },
+        {
+          "passage_id": "asm_p0268",
+          "score": 0.0873
+        },
+        {
+          "passage_id": "asm_p0250",
+          "score": 0.085
+        },
+        {
+          "passage_id": "asm_p0020",
+          "score": 0.0795
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n2",
+          "parent_id": "n0",
+          "action": "add:asm_p0127",
+          "passage_id": "asm_p0127",
+          "evidence_snippet": "ব্ৰিটিছ ৰাজ পৰিয়ালত ডিগ্ৰী লাভ কৰা চাৰ্লছ হৈছে প্ৰথমগৰাকী ব্যক্তি",
+          "score": 0.705104,
+          "depth": 1
+        },
+        {
+          "node_id": "n13",
+          "parent_id": "n2",
+          "action": "add:asm_p0012",
+          "passage_id": "asm_p0012",
+          "evidence_snippet": "1 ফিগাৰ চাওক৷ নিউক্লিয়াছ 2টা অনুৰ দ্বাৰা গঠিত - নিউট্ৰন আৰু প্ৰ'টন",
+          "score": 0.607465,
+          "depth": 2
+        },
+        {
+          "node_id": "n33",
+          "parent_id": "n13",
+          "action": "add:asm_p0268",
+          "passage_id": "asm_p0268",
+          "evidence_snippet": "অষ্ট্রেলিয়াৰ পূৰ্বৰ সংৰক্ষক চৰকাৰে কয়তোক বিৰোধ কৰিবলৈ অমান্তি হৈছিল, আৰু কৈছিল যে ই কয়লা ৰপ্তানীৰ ওপৰত নিৰ্ভৰ কৰা বাবে অৰ্থনীতিৰ ক্ষতি সাধন কৰিব, আৰু ভাৰত আৰু চীনৰ নিচিনা দেশ এনেকুৱা নিৰ্গমণৰ লক্ষ্যৰে সীমাবদ্ধ নহয়",
+          "score": 0.713112,
+          "depth": 3
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, কোনে চুক্তি উলংঘা কৰিছে? ",
+      "options_asm": [
+        "পলিচ",
+        "ৰোমানিয়ান ",
+        "ইউক্ৰেনিয়ান ",
+        "ছোভিয়েট"
+      ],
+      "question_en": "According to the passage, who violated an agreement? ",
+      "options_en": [
+        "The Polish",
+        "The Romanians ",
+        "The Ukrainians ",
+        "The Soviets"
+      ],
+      "correct_answer_en": "The Soviets",
+      "predicted_answer_en": "The Romanians ",
+      "auto_suggestion": "retrieval_miss",
+      "review_id": 20,
+      "annotation": {
+        "error_type": "retrieval_miss",
+        "retrieval_ok": false,
+        "abstain_reasonable": "na",
+        "review_note": "问谁违反了协议；正确 D=Soviets、预测 B=Romanians，置信度 0.575 偏高；正确段落未进 top-5。"
+      }
+    },
+    {
+      "qid": "asm_q0314",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.2766,
+      "raw_confidence": 0.8462,
+      "correct_option": "D",
+      "selected_option": "C",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 2,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.75,
+        "B": 0.8049,
+        "C": 0.8462,
+        "D": 0.8409
+      },
+      "features": {
+        "qid": "asm_q0314",
+        "top1_score": 0.1525,
+        "top1_top2_gap": 0.0116,
+        "retrieval_entropy": 0.993,
+        "path_length": 1.0,
+        "option_entropy": 0.9992,
+        "option_aggregate_score": 0.8462,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0310",
+          "score": 0.1525
+        },
+        {
+          "passage_id": "asm_p0173",
+          "score": 0.1409
+        },
+        {
+          "passage_id": "asm_p0139",
+          "score": 0.1277
+        },
+        {
+          "passage_id": "asm_p0274",
+          "score": 0.1211
+        },
+        {
+          "passage_id": "asm_p0140",
+          "score": 0.0967
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0139",
+          "passage_id": "asm_p0139",
+          "evidence_snippet": "ভেনজুৱালাৰ লোকসকলৰ বাবে এটা গুৰুত্বপূৰ্ণ উদ্যোগ হ'ল তেলৰ উদ্যোগ, য'ত দেশখন হ'ল এখন শুদ্ধ  ৰপ্তানিকৰক দেশ, যদিও তৈল উদ্যোগত মাত্ৰ এক শতাংশ লোকে কাম কৰে",
+          "score": 0.972387,
+          "depth": 1
+        }
+      ],
+      "question_asm": "অষ্ট্ৰেলিয়াত ইতিমধ্যে পাৰমাণৱিক শক্তি উদ্যোগ কিয় নাই?",
+      "options_asm": [
+        "জনসমৰ্থনৰ অভাৱ",
+        "অত্যধিক বিতৰ্কিত",
+        "অত্যধিক বিপদজনক",
+        "অত্যধিক ব্যয়বহুল"
+      ],
+      "question_en": "Why does Australia not already have a nuclear power industry?",
+      "options_en": [
+        "Lacking public support",
+        "Too controversial",
+        "Too dangerous",
+        "Too expensive"
+      ],
+      "correct_answer_en": "Too expensive",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 21,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": true,
+        "abstain_reasonable": "yes",
+        "review_note": "问澳大利亚为何没有核电产业（原因型问句含 not）；极性规则按否定反转，强制预测 C=Too dangerous 错误（正确 D=Too expensive）；置信度 0.277 低于阈值拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0321",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.3377,
+      "raw_confidence": 0.8889,
+      "correct_option": "A",
+      "selected_option": "D",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.5556,
+        "B": 0.7051,
+        "C": 0.3958,
+        "D": 0.8889
+      },
+      "features": {
+        "qid": "asm_q0321",
+        "top1_score": 0.1068,
+        "top1_top2_gap": 0.0019,
+        "retrieval_entropy": 0.9914,
+        "path_length": 1.0,
+        "option_entropy": 0.9699,
+        "option_aggregate_score": 0.8889,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0177",
+          "score": 0.1068
+        },
+        {
+          "passage_id": "asm_p0415",
+          "score": 0.1048
+        },
+        {
+          "passage_id": "asm_p0357",
+          "score": 0.0779
+        },
+        {
+          "passage_id": "asm_p0060",
+          "score": 0.0752
+        },
+        {
+          "passage_id": "asm_p0097",
+          "score": 0.0746
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0177",
+          "passage_id": "asm_p0177",
+          "evidence_snippet": "AU বাণিজ্য আৰু ঔদ্যোগিক কমিছনাৰ এলবাৰ্ট মোচংগাই বেনিনক যোগদান কৰিবলৈ ঘোষণা কৰিছিল",
+          "score": 0.987654,
+          "depth": 1
+        }
+      ],
+      "question_asm": "নিম্নলিখিত কোনটো এলবাৰ্ট মুচাংগাই ক'ব পৰা নাছিল, যিটো এতিয়াও সন্মত হোৱাৰ প্ৰয়োজন আছিল?",
+      "options_asm": [
+        "যদি বেনিনে এ.এফ.চি.টি.এ.ত যোগদান কৰে",
+        "ব্যৱসায় আৰম্ভ হ'ব পৰা তাৰিখ",
+        "উৎপত্তিৰ নিয়মসমূহ",
+        "শুল্ক ৰেহাই "
+      ],
+      "question_en": "Which of the following was not cited by Albert Muchanga as something that still needed to be agreed upon?",
+      "options_en": [
+        "If Benin would join AfCTA",
+        "The date that trading could begin",
+        "Origin rules",
+        "Tariff concessions "
+      ],
+      "correct_answer_en": "If Benin would join AfCTA",
+      "predicted_answer_en": "Tariff concessions ",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 22,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（not cited）；极性正确但选了 D=Tariff concessions，正确不实项为 A=贝宁是否加入 AfCTA；正确段落在 top-1，否定约束下选项匹配失败。"
+      }
+    },
+    {
+      "qid": "asm_q0330",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.3672,
+      "raw_confidence": 0.8824,
+      "correct_option": "B",
+      "selected_option": "D",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.4667,
+        "B": 0.5897,
+        "C": 0.2167,
+        "D": 0.8824
+      },
+      "features": {
+        "qid": "asm_q0330",
+        "top1_score": 0.0962,
+        "top1_top2_gap": 0.0055,
+        "retrieval_entropy": 0.9983,
+        "path_length": 1.0,
+        "option_entropy": 0.9251,
+        "option_aggregate_score": 0.8824,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0182",
+          "score": 0.0962
+        },
+        {
+          "passage_id": "asm_p0244",
+          "score": 0.0907
+        },
+        {
+          "passage_id": "asm_p0299",
+          "score": 0.0872
+        },
+        {
+          "passage_id": "asm_p0010",
+          "score": 0.0812
+        },
+        {
+          "passage_id": "asm_p0018",
+          "score": 0.0783
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0182",
+          "passage_id": "asm_p0182",
+          "evidence_snippet": "বিজ্ঞানীসকলে সংঘৰ্ষটোৰ দ্বাৰা সৃষ্ট বিস্ফোৰণটো বৃহৎ আছিল বুলি কয়",
+          "score": 0.986159,
+          "depth": 1
+        }
+      ],
+      "question_asm": "পাঠাংশৰ ওপৰত আধাৰ কৰি, সংঘৰ্ষৰ বিষয়ে কি তথ্য অনিশ্চিত নহয়?",
+      "options_asm": [
+        "সংঘৰ্ষৰ আকাৰ",
+        "সংঘৰ্ষৰ অৱস্থান",
+        "পৃথিৱীত সংঘৰ্ষৰ প্ৰভাৱ",
+        "ধ্বংসাৱশেষৰ অৱস্থান"
+      ],
+      "question_en": "Based on the passage, what information about the collision is not uncertain?",
+      "options_en": [
+        "The size of the collision",
+        "The location of the collision",
+        "The collision’s impact on the Earth",
+        "The location of debris"
+      ],
+      "correct_answer_en": "The location of the collision",
+      "predicted_answer_en": "The location of debris",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 23,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "双重否定题（not uncertain=确定）；极性规则按否定处理，正确 B=碰撞地点、预测 D=残骸地点；正确段落在 top-1，语义区分失败。"
+      }
+    },
+    {
+      "qid": "asm_q0337",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.2379,
+      "raw_confidence": 0.8047,
+      "correct_option": "C",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.8047,
+        "B": 0.4475,
+        "C": 0.4239,
+        "D": 0.6153
+      },
+      "features": {
+        "qid": "asm_q0337",
+        "top1_score": 0.1071,
+        "top1_top2_gap": 0.0212,
+        "retrieval_entropy": 0.9937,
+        "path_length": 3.0,
+        "option_entropy": 0.975,
+        "option_aggregate_score": 0.8047,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0405",
+          "score": 0.1071
+        },
+        {
+          "passage_id": "asm_p0142",
+          "score": 0.0859
+        },
+        {
+          "passage_id": "asm_p0226",
+          "score": 0.0806
+        },
+        {
+          "passage_id": "asm_p0284",
+          "score": 0.0758
+        },
+        {
+          "passage_id": "asm_p0229",
+          "score": 0.0726
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n2",
+          "parent_id": "n0",
+          "action": "add:asm_p0142",
+          "passage_id": "asm_p0142",
+          "evidence_snippet": "কংগ্ৰেছৰ কৰ আৰোপ কৰিবলৈ প্ৰয়োজন হোৱা ক্ষমতা নাই আৰু কোনো ৰাষ্ট্ৰীয় কাৰ্যবাহী অথবা ন্যায়পালিকা নথকাৰ বাবে ই কেৱল চৰকাৰী কৰ্তৃপক্ষৰ ওপৰত নিৰ্ভৰশীল, যি সাধাৰণতে ইয়াৰ সকলো আইন বলবৎ কৰাৰ ক্ষেত্ৰত সহযোগ কৰে",
+          "score": 0.6875,
+          "depth": 1
+        },
+        {
+          "node_id": "n7",
+          "parent_id": "n2",
+          "action": "add:asm_p0226",
+          "passage_id": "asm_p0226",
+          "evidence_snippet": "\"\"চিহ্নটো শাৰীৰিকভাৱে ক্ষতিগ্ৰস্ত হোৱা নাছিল; কলা ত্ৰিপালেৰে সাজি সংশোধনী কৰা হৈছিল য'ত শান্তিৰ প্ৰতীক হৃদয়ৰ চিহ্ন এনেকৈ দিয়া হৈছিল যাতে ইংৰাজী \"\"\"\"O\"\"\"\" আখৰটো সৰু হাতৰ \"\"\"\"e\"\"\"\" বুলি পঢ়ে",
+          "score": 0.7265,
+          "depth": 2
+        },
+        {
+          "node_id": "n14",
+          "parent_id": "n7",
+          "action": "add:asm_p0284",
+          "passage_id": "asm_p0284",
+          "evidence_snippet": "কাৰেনিয়া ব্ৰেভিছৰ ৰঙা ৰঙে সচৰাচৰতকৈ বেছি আকৰ্ষণ কৰে, এইটো এটা প্ৰাকৃতিকভাৱে উৎপন্ন হোৱা এককোষীয়  সাগৰীয় প্ৰাণী",
+          "score": 0.786002,
+          "depth": 3
+        }
+      ],
+      "question_asm": "কোনে পৰামৰ্শ দিছিল যে 'পৰিষ্কাৰ বায়ু আইন'ত সংশোধন কৰা হ'ব?",
+      "options_asm": [
+        "জন হাৱাৰ্ড",
+        "দ্য কনজাৰ্ভেটিভ পাৰ্টি",
+        "জেক লেটন",
+        "ষ্টিফেন হাৰ্পাৰ"
+      ],
+      "question_en": "Who suggested that revisions be made to the ‘Clean Air Act’?",
+      "options_en": [
+        "John Howard",
+        "The Conservative party",
+        "Jack Layton",
+        "Stephen Harper"
+      ],
+      "correct_answer_en": "Jack Layton",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 24,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": false,
+        "abstain_reasonable": "yes",
+        "review_note": "问谁建议修订清洁空气法；正确 C=Jack Layton、强制预测 A=John Howard 错误；正确段落未进 top-5，置信度 0.238 拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0338",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.2641,
+      "raw_confidence": 0.9473,
+      "correct_option": "B",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 5,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.9473,
+        "B": 0.8061,
+        "C": 0.7574,
+        "D": 0.4572
+      },
+      "features": {
+        "qid": "asm_q0338",
+        "top1_score": 0.0907,
+        "top1_top2_gap": 0.0001,
+        "retrieval_entropy": 0.9998,
+        "path_length": 3.0,
+        "option_entropy": 0.9776,
+        "option_aggregate_score": 0.9473,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0118",
+          "score": 0.0907
+        },
+        {
+          "passage_id": "asm_p0258",
+          "score": 0.0906
+        },
+        {
+          "passage_id": "asm_p0328",
+          "score": 0.0871
+        },
+        {
+          "passage_id": "asm_p0021",
+          "score": 0.0864
+        },
+        {
+          "passage_id": "asm_p0186",
+          "score": 0.0863
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n5",
+          "parent_id": "n0",
+          "action": "add:asm_p0186",
+          "passage_id": "asm_p0186",
+          "evidence_snippet": "\"\"\"\"\"\" \"\"টাছমেনিয়াৰ ডেভেনপ'ৰ্টৰ মাৰ্ছি চিকিৎসালয়ললৈ যুক্তৰাষ্ট্ৰীয় চৰকাৰে প্ৰথমবাৰৰ বাবে টকা প্ৰেৰণ কৰাৰ পদক্ষেপ লৈছে, ৰাজ্য চৰকাৰ আৰু কিছুমান যুক্তৰাষ্ট্ৰীয় সাংসদে এই কাৰ্যক সমালোচনা কৰিছে যিহেতু নৱেম্বৰত  অনুষ্ঠিত হ'বলগীয়া যুক্তৰাষ্ট্ৰীয় নিৰ্বাচনৰ বাবে এয়া প্ৰচাৰ কাৰ্যস্বৰূপ হ'ব",
+          "score": 0.927336,
+          "depth": 1
+        },
+        {
+          "node_id": "n12",
+          "parent_id": "n5",
+          "action": "add:asm_p0328",
+          "passage_id": "asm_p0328",
+          "evidence_snippet": "আয়োগখন অক্টোবৰৰ পৰা চলি অহা বিৰোধী শাসনৰ প্ৰতিবাদৰ প্ৰতিক্ৰিয়া হিচাপে মাৰটেলিৰ প্ৰতিক্ৰিয়া আছিল",
+          "score": 0.891438,
+          "depth": 2
+        },
+        {
+          "node_id": "n20",
+          "parent_id": "n12",
+          "action": "add:asm_p0118",
+          "passage_id": "asm_p0118",
+          "evidence_snippet": "ভেটিকান চহৰৰ আইন আৰু চৰকাৰী কাম কাজত ইটালিয়ান ব্যৱহাৰ কৰা হয়",
+          "score": 0.930292,
+          "depth": 3
+        }
+      ],
+      "question_asm": "\"কোনে খণ্ডন কৰিছিল যে \"\"পৰিষ্কাৰ বায়ু আইন\"\" প্ৰাক-নিৰ্বাচনী ষ্টাণ্ট হিচাপে ব্যৱহাৰ কৰা হৈছিল?\"",
+      "options_asm": [
+        "ৰাজ্য চৰকাৰৰ বিষয়া",
+        "এগৰাকী প্ৰধানমন্ত্ৰী",
+        "এগৰাকী এনডিপি নেতা",
+        "এগৰাকী ফেডাৰেল এমপি"
+      ],
+      "question_en": "Who refuted that the “Clean Air Act” was being used as pre-election stunt?",
+      "options_en": [
+        "The state government official",
+        "A Prime Minister",
+        "An NDP leader",
+        "A federal MP"
+      ],
+      "correct_answer_en": "A Prime Minister",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 25,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": true,
+        "abstain_reasonable": "yes",
+        "review_note": "问谁反驳清洁空气法是选前作秀；正确 B=总理、强制预测 A=州政府官员 错误；置信度 0.264 拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0344",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.2919,
+      "raw_confidence": 0.7778,
+      "correct_option": "C",
+      "selected_option": "B",
+      "neg_pred": true,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 2,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.7333,
+        "B": 0.7778,
+        "C": 0.7672,
+        "D": 0.7037
+      },
+      "features": {
+        "qid": "asm_q0344",
+        "top1_score": 0.271,
+        "top1_top2_gap": 0.1105,
+        "retrieval_entropy": 0.9667,
+        "path_length": 1.0,
+        "option_entropy": 0.9994,
+        "option_aggregate_score": 0.7778,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0419",
+          "score": 0.271
+        },
+        {
+          "passage_id": "asm_p0190",
+          "score": 0.1605
+        },
+        {
+          "passage_id": "asm_p0451",
+          "score": 0.1492
+        },
+        {
+          "passage_id": "asm_p0387",
+          "score": 0.119
+        },
+        {
+          "passage_id": "asm_p0303",
+          "score": 0.1179
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n5",
+          "parent_id": "n0",
+          "action": "add:asm_p0303",
+          "passage_id": "asm_p0303",
+          "evidence_snippet": "\"দক্ষিণ আফ্ৰিকাৰ ৰাস্তেনবাৰ্গত অৱস্থিত ৰয়েল বাফ'কেঙ্গ ষ্টেডিয়ামত হোৱা ত্ৰিদেশীয় ৰাগবি খেলত দক্ষিণ আফ্ৰিকাই অল ব্লেকছক (নিউজিলেণ্ড) পৰাস্ত কৰিছিল",
+          "score": 0.945679,
+          "depth": 1
+        }
+      ],
+      "question_asm": "ৰাগবী টুৰ্ণামেণ্টৰ সময়ত দক্ষিণ আফ্ৰিকাৰ গেমপ্লেত ইয়াৰে কোনটো কথা ফুটি উঠা দেখা পোৱা নাছিল?",
+      "options_asm": [
+        "আকৰ্ষণীয় দলীয় কৰ্ম",
+        "বল সঞ্চালন ক্ষমতা",
+        "টুৰ্ণামেণ্টৰ আৰম্ভণিতে এটা উন্নত প্ৰদৰ্শন",
+        "প্ৰতিৰক্ষামূলক দক্ষতা"
+      ],
+      "question_en": "What wasn’t something that stood out about South Africa’s gameplay during the rugby tournament?",
+      "options_en": [
+        "Impressive team work",
+        "Ball handling capability",
+        "A polished performance at the beginning of the tournament",
+        "Defensive skills"
+      ],
+      "correct_answer_en": "A polished performance at the beginning of the tournament",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 26,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": true,
+        "abstain_reasonable": "yes",
+        "review_note": "问南非橄榄球赛不突出之处（wasn’t 否定）；正确 C=开局表现亮眼、强制预测 B=控球能力 错误；英语 not 正则漏识但阿萨姆否定规则命中；置信度 0.292 拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0351",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.4497,
+      "raw_confidence": 1.0,
+      "correct_option": "A",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.5,
+        "B": 1.0,
+        "C": 1.0,
+        "D": 1.0
+      },
+      "features": {
+        "qid": "asm_q0351",
+        "top1_score": 0.1211,
+        "top1_top2_gap": 0.0443,
+        "retrieval_entropy": 0.9719,
+        "path_length": 1.0,
+        "option_entropy": 0.9751,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0194",
+          "score": 0.1211
+        },
+        {
+          "passage_id": "asm_p0238",
+          "score": 0.0768
+        },
+        {
+          "passage_id": "asm_p0061",
+          "score": 0.0648
+        },
+        {
+          "passage_id": "asm_p0174",
+          "score": 0.0582
+        },
+        {
+          "passage_id": "asm_p0172",
+          "score": 0.0569
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0194",
+          "passage_id": "asm_p0194",
+          "evidence_snippet": "পাব্লিক প্ৰজিকিউছনৰ ডাইৰেক্টৰ কিয়েৰ ষ্টাৰ্মাৰ QC য়ে এই ৰাতিপুৱা হুহনি আেু প্ৰাইচৰ শুনানিটো ঘোষণা কৰি এটা বিবৃতি প্ৰদান কৰিছিল৷ হানে পদত্যাগ কৰিছে আৰু কেবিনেটত তেওঁৰ স্থানত আহিব এড ডেভী এম পি",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "ফৌজদাৰী মোকৰ্দ্দমাৰ বাবে, হুনেৰ কেবিনেটৰ স্থান কোনে ল'ব?",
+      "options_asm": [
+        "ডেভি",
+        "ষ্টাৰ্মাৰ",
+        "লেম্ব",
+        "প্ৰাইচ"
+      ],
+      "question_en": "Due to the prosecution, who will take Huhne’s Cabinet position?",
+      "options_en": [
+        "Davey",
+        "Starmer",
+        "Lamb",
+        "Pryce"
+      ],
+      "correct_answer_en": "Davey",
+      "predicted_answer_en": "Starmer",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 27,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问谁接替 Huhne 的内阁职位；正确 A=Davey、预测 B=Starmer；正确段落在 top-1，人名实体区分失败。"
+      }
+    },
+    {
+      "qid": "asm_q0393",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.5105,
+      "raw_confidence": 0.596,
+      "correct_option": "D",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.596,
+        "B": 0.3763,
+        "C": 0.4806,
+        "D": 0.5948
+      },
+      "features": {
+        "qid": "asm_q0393",
+        "top1_score": 0.1397,
+        "top1_top2_gap": 0.0419,
+        "retrieval_entropy": 0.9822,
+        "path_length": 3.0,
+        "option_entropy": 0.9881,
+        "option_aggregate_score": 0.596,
+        "evidence_consistency": 0.6667,
+        "support_count": 2.0,
+        "conflict_count": 1.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0415",
+          "score": 0.1397
+        },
+        {
+          "passage_id": "asm_p0185",
+          "score": 0.0978
+        },
+        {
+          "passage_id": "asm_p0297",
+          "score": 0.0937
+        },
+        {
+          "passage_id": "asm_p0338",
+          "score": 0.0778
+        },
+        {
+          "passage_id": "asm_p0464",
+          "score": 0.0724
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0297",
+          "passage_id": "asm_p0297",
+          "evidence_snippet": "\"\"ইউনিভাৰ্ছিটি অফ ডাণ্ডিৰ প্ৰফেচাৰ পামেলা ফাৰ্গুছনে সংক্ষিপ্ত মন্তব্য আগবঢ়াইছে, \"\"\"\"সাংবাদিকসকলৰ সন্দেহসমূহৰ ফটোসমূহ আদি প্ৰকাশিত কৰাত এক বিপদজনক ৰেখাত চলাটো প্ৰতীক হয়৷\"\"\"\"\"\" \"\"ক্ৰাউন অফিচ, যিটো বিচাৰৰ সামগ্ৰীৰ দায়িত্বত আছে, সাংবাদিকক সুচনা দিছে যে দোষী সাব্যস্ত নোহোৱা পৰ্যন্ত আৰু কোনো মন্তব্য কৰা নহব",
+          "score": 0.490492,
+          "depth": 1
+        },
+        {
+          "node_id": "n7",
+          "parent_id": "n3",
+          "action": "add:asm_p0185",
+          "passage_id": "asm_p0185",
+          "evidence_snippet": "\"দুভল, যি বিবাহিত আছিল আৰু দুটা প্ৰাপ্তবয়স্ক সন্তান আছিল, মিলাৰৰ ওপৰত বিশেষ প্ৰভাৱ পেলাব পৰা নাছিল, যাৰ লগত কাহিনীটোৰ সম্পৰ্ক আছিল",
+          "score": 0.45121,
+          "depth": 2
+        },
+        {
+          "node_id": "n44",
+          "parent_id": "n7",
+          "action": "add:asm_p0415",
+          "passage_id": "asm_p0415",
+          "evidence_snippet": "দেখা পোৱা দুটা প্ৰধান আখৰ হ'ল c আৰু g, নিম্নলিখিত স্বৰবৰ্ণ অনুসৰি ইহঁতৰ উচ্চাৰণ ভিন্ন হয়",
+          "score": 0.521964,
+          "depth": 3
+        }
+      ],
+      "question_asm": "শ্বুটিং সম্পৰ্কে নিম্নলিখিত কোনটো মন্তব্য সঁচা?",
+      "options_asm": [
+        "স্বামী আৰু পত্নী দুয়ো টেক্সাচৰ আছিল",
+        "পাঁচগৰাকী ভুক্তভোগী আছিল",
+        "দম্পতীহালে এবছৰ আগতে বাফেলোত বিবাহপাশত আৱদ্ধ হৈছিল",
+        "গুলীচালনা বাফেলোত সংঘটিত হৈছিল"
+      ],
+      "question_en": "Which of the following statements regarding the shooting is true?",
+      "options_en": [
+        "The husband and wife were both from Texas",
+        "There were five victims",
+        "The couple married a year prior in Buffalo",
+        "The shooting occurred in Buffalo"
+      ],
+      "correct_answer_en": "The shooting occurred in Buffalo",
+      "predicted_answer_en": "The husband and wife were both from Texas",
+      "auto_suggestion": "retrieval_miss",
+      "review_id": 28,
+      "annotation": {
+        "error_type": "retrieval_miss",
+        "retrieval_ok": false,
+        "abstain_reasonable": "na",
+        "review_note": "问枪击事件的真实陈述；正确 D=发生在 Buffalo、预测 A=夫妻来自 Texas，置信度 0.510 偏高；正确段落未进 top-5。"
+      }
+    },
+    {
+      "qid": "asm_q0397",
+      "status": "abstained_correct",
+      "correct": true,
+      "abstain": true,
+      "calibrated_confidence": 0.2735,
+      "raw_confidence": 0.6667,
+      "correct_option": "C",
+      "selected_option": "C",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.1111,
+        "B": 0.1111,
+        "C": 0.6667,
+        "D": 0.1111
+      },
+      "features": {
+        "qid": "asm_q0397",
+        "top1_score": 0.1659,
+        "top1_top2_gap": 0.0125,
+        "retrieval_entropy": 0.9884,
+        "path_length": 1.0,
+        "option_entropy": 0.7233,
+        "option_aggregate_score": 0.6667,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0217",
+          "score": 0.1659
+        },
+        {
+          "passage_id": "asm_p0369",
+          "score": 0.1534
+        },
+        {
+          "passage_id": "asm_p0143",
+          "score": 0.1287
+        },
+        {
+          "passage_id": "asm_p0149",
+          "score": 0.1119
+        },
+        {
+          "passage_id": "asm_p0247",
+          "score": 0.0974
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0217",
+          "passage_id": "asm_p0217",
+          "evidence_snippet": "১৯৬০ চনত চলচ্চিত্ৰ নিৰ্দেশনাৰ প্ৰশিক্ষণ দিয়াৰ উদ্দেশ্যে তেওঁ নতুনকৈ স্বাধীনতা লাভ কৰা আলজেৰিয়ালৈ উভতি যায়",
+          "score": 0.666667,
+          "depth": 1
+        }
+      ],
+      "question_asm": "কোন দশকত আলজেৰিয়াই স্বাধীনতা লাভ কৰিছিল?",
+      "options_asm": [
+        "১৯৪০ত",
+        "১৯৫০ত",
+        "১৯৬০ত",
+        "১৯৭০ত"
+      ],
+      "question_en": "In what decade did Algeria gain independence?",
+      "options_en": [
+        "1940s",
+        "1950s",
+        "1960s",
+        "1970s"
+      ],
+      "correct_answer_en": "1960s",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_overcautious",
+      "review_id": 29,
+      "annotation": {
+        "error_type": "abstain_overcautious",
+        "retrieval_ok": true,
+        "abstain_reasonable": "no",
+        "review_note": "问阿尔及利亚独立年代；强制预测 C=1960s 正确，置信度 0.274<阈值被拒答；正确段落 top-1，属过度拒答。"
+      }
+    },
+    {
+      "qid": "asm_q0508",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.4871,
+      "raw_confidence": 0.6626,
+      "correct_option": "D",
+      "selected_option": "C",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.4336,
+        "B": 0.4,
+        "C": 0.6626,
+        "D": 0.5186
+      },
+      "features": {
+        "qid": "asm_q0508",
+        "top1_score": 0.115,
+        "top1_top2_gap": 0.003,
+        "retrieval_entropy": 0.9988,
+        "path_length": 3.0,
+        "option_entropy": 0.9858,
+        "option_aggregate_score": 0.6626,
+        "evidence_consistency": 0.6667,
+        "support_count": 2.0,
+        "conflict_count": 1.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0275",
+          "score": 0.115
+        },
+        {
+          "passage_id": "asm_p0079",
+          "score": 0.112
+        },
+        {
+          "passage_id": "asm_p0341",
+          "score": 0.1097
+        },
+        {
+          "passage_id": "asm_p0243",
+          "score": 0.101
+        },
+        {
+          "passage_id": "asm_p0471",
+          "score": 0.0978
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n2",
+          "parent_id": "n0",
+          "action": "add:asm_p0079",
+          "passage_id": "asm_p0079",
+          "evidence_snippet": "চকুৰ বহুতো ভিন্ন ৰচনসমূহ আছে, যি জীৱিত প্ৰাণীৰ প্ৰয়োজনীয়তাসমূহত নিৰ্ভৰ কৰি জটিলতাত শ্ৰেণীবদ্ধ হয়৷ ভিন্ন নিৰ্মাণকাৰ্যৰ ভিন্ন সক্ষমতা থাকে, আৰু এইবিলাক ঢৌৰ-প্ৰাবল্যৰ ক্ষেত্ৰত সংবেদনশীল আৰু তীক্ষ্ণতাৰ ভিন্ন ডিগ্ৰী থাকে, লগতে ইনপুট জানিবৰ বাবে আৰু অতি ভালদৰে কাৰ্য কৰিবলৈ ভিন্ন সংখ্যাৰ ইয়াত ভিন্ন প্ৰক্ৰিয়াৰ প্ৰয়োজন",
+          "score": 0.555291,
+          "depth": 1
+        },
+        {
+          "node_id": "n6",
+          "parent_id": "n2",
+          "action": "add:asm_p0275",
+          "passage_id": "asm_p0275",
+          "evidence_snippet": "তেওঁ ছুইডেন আৰু অন্য 28 খন দেশৰ কাৰণে 1,000টা ষ্টাম্প প্ৰস্তুত কৰিছিল",
+          "score": 0.509233,
+          "depth": 2
+        },
+        {
+          "node_id": "n39",
+          "parent_id": "n6",
+          "action": "add:asm_p0243",
+          "passage_id": "asm_p0243",
+          "evidence_snippet": "তীব্বতত ডকাইতে তেওঁক লুটপাট কৰিছিল, তীব্ৰবেগী এটা কুকৰে  আক্ৰমণ কৰিছিল, নেপালত বিবাহ কৰি পলায়ন কৰিছিল আৰু ভাৰতত তেওঁক গ্ৰেপ্তাৰ কৰিছিল",
+          "score": 0.581689,
+          "depth": 3
+        }
+      ],
+      "question_asm": "শ্লানিয়াই বিভিন্ন দেশৰ বাবে কিমানটা ডাকটিকটৰ সৃষ্টি কৰিছিল?",
+      "options_asm": [
+        "2,000 ৰো অধিক",
+        "1000",
+        "প্ৰায় 2,000",
+        "1,000 ৰো অধিক"
+      ],
+      "question_en": "How many stamps did Słania produce for various countries?",
+      "options_en": [
+        "Over 2,000",
+        "1000",
+        "Almost 2,000",
+        "Over 1,000"
+      ],
+      "correct_answer_en": "Over 1,000",
+      "predicted_answer_en": "Almost 2,000",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 30,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问 Słania 为各国印制邮票数量；正确 D=Over 1,000、预测 C=Almost 2,000；数值表达相似导致匹配混淆，正确段落在 top-1。"
+      }
+    },
+    {
+      "qid": "asm_q0515",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.201,
+      "raw_confidence": 0.7737,
+      "correct_option": "C",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.6889,
+        "B": 0.7737,
+        "C": 0.6262,
+        "D": 0.695
+      },
+      "features": {
+        "qid": "asm_q0515",
+        "top1_score": 0.1095,
+        "top1_top2_gap": 0.0072,
+        "retrieval_entropy": 0.9983,
+        "path_length": 3.0,
+        "option_entropy": 0.998,
+        "option_aggregate_score": 0.7737,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0211",
+          "score": 0.1095
+        },
+        {
+          "passage_id": "asm_p0234",
+          "score": 0.1023
+        },
+        {
+          "passage_id": "asm_p0257",
+          "score": 0.0963
+        },
+        {
+          "passage_id": "asm_p0159",
+          "score": 0.091
+        },
+        {
+          "passage_id": "asm_p0479",
+          "score": 0.0899
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0211",
+          "passage_id": "asm_p0211",
+          "evidence_snippet": "স্থানীয় সময় (0230 UTC) অনুসৰি পুৱা 9:30 বজাত ৰানৱেত খুন্দা মাৰি দুর্ঘটনাত পতিত হোৱাৰ ফলত JAS 39C গ্রিপেন বিস্ফোৰিত হৈছিল যাৰ ফলত সেই বিমানঘাটিলৈ সমূহ বাণিজ্যিক বিমানৰ উৰণ বন্ধ হৈ পৰিছিল",
+          "score": 0.650888,
+          "depth": 1
+        },
+        {
+          "node_id": "n7",
+          "parent_id": "n1",
+          "action": "add:asm_p0257",
+          "passage_id": "asm_p0257",
+          "evidence_snippet": "আৰক্ষীয়ে কয় যে তেওঁলোকে এই আক্ৰমণটোৰ বাবে ডায়েশ্ব (আইএছআইএল)ৰ সন্ত্ৰাসবাদীক সন্দেহ কৰিছে",
+          "score": 0.694804,
+          "depth": 2
+        },
+        {
+          "node_id": "n10",
+          "parent_id": "n7",
+          "action": "add:asm_p0234",
+          "passage_id": "asm_p0234",
+          "evidence_snippet": "ডাৱৰখিনিয়ে প্ৰকৃততেই উদগীৰণ সংঘটিত হৈছিল নে নাই সেই বিষয়ে সম্ভাব্য বিভ্ৰান্তিৰ উপস্থাপনা কৰিছিল",
+          "score": 0.756615,
+          "depth": 3
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, বন্ধকৰণত স্থানীয় আৰক্ষীয়ে কেনে ভূমিকা পালন কৰিছিল?",
+      "options_asm": [
+        "তেওঁলোকে এফবিআইক বন্ধ কৰিবলৈ আহ্বান জনাইছিল",
+        "তেওঁলোকে বন্ধকৰণৰ সিদ্ধান্ত লৈছিল",
+        "তেওঁলোকে মটৰ চালকসকলক আন পথলৈ যাবলৈ নিৰ্দেশ দিছিল",
+        "তেওঁলোকে বিকল্প পথটোত যান-বাহনৰ বিলম্বৰ খবৰ দিছিল"
+      ],
+      "question_en": "According to the passage, what role did local police play in the closure?",
+      "options_en": [
+        "They urged the FBI to make the closure",
+        "They decided to made the closure",
+        "They directed motorists to other routes",
+        "They reported traffic delays along the alternate route"
+      ],
+      "correct_answer_en": "They directed motorists to other routes",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 31,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": false,
+        "abstain_reasonable": "yes",
+        "review_note": "问当地警方在封路中的作用；正确 C=引导司机改道、强制预测 B=决定封路 错误；正确段落未进 top-5，拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0559",
+      "status": "abstained_correct",
+      "correct": true,
+      "abstain": true,
+      "calibrated_confidence": 0.2472,
+      "raw_confidence": 0.9469,
+      "correct_option": "C",
+      "selected_option": "C",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 2,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.8225,
+        "B": 0.9203,
+        "C": 0.9469,
+        "D": 0.7865
+      },
+      "features": {
+        "qid": "asm_q0559",
+        "top1_score": 0.1678,
+        "top1_top2_gap": 0.0144,
+        "retrieval_entropy": 0.9946,
+        "path_length": 2.0,
+        "option_entropy": 0.9979,
+        "option_aggregate_score": 0.9469,
+        "evidence_consistency": 1.0,
+        "support_count": 2.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0303",
+          "score": 0.1678
+        },
+        {
+          "passage_id": "asm_p0036",
+          "score": 0.1535
+        },
+        {
+          "passage_id": "asm_p0190",
+          "score": 0.1416
+        },
+        {
+          "passage_id": "asm_p0213",
+          "score": 0.1406
+        },
+        {
+          "passage_id": "asm_p0262",
+          "score": 0.1115
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0303",
+          "passage_id": "asm_p0303",
+          "evidence_snippet": "\"দক্ষিণ আফ্ৰিকাৰ ৰাস্তেনবাৰ্গত অৱস্থিত ৰয়েল বাফ'কেঙ্গ ষ্টেডিয়ামত হোৱা ত্ৰিদেশীয় ৰাগবি খেলত দক্ষিণ আফ্ৰিকাই অল ব্লেকছক (নিউজিলেণ্ড) পৰাস্ত কৰিছিল",
+          "score": 0.946851,
+          "depth": 1
+        },
+        {
+          "node_id": "n7",
+          "parent_id": "n1",
+          "action": "add:asm_p0190",
+          "passage_id": "asm_p0190",
+          "evidence_snippet": "শৃংখলাৰ শীৰ্ষৰ দক্ষিণ আফ্ৰিকাই 5ম স্থানৰ জাম্বিয়াক 26-00ত হৰুৱাই সঠিকভাৱেই খেলৰ আৰম্ভণি কৰিছিল",
+          "score": 0.9324,
+          "depth": 2
+        }
+      ],
+      "question_asm": "এলিছ পাৰ্কৰ খেলখনত কোনকেইটা দলে খেলিব?",
+      "options_asm": [
+        "অল ব্লেকচ আৰু অষ্ট্ৰেলিয়া",
+        "নিউজিলেণ্ড আৰু দক্ষিণ আফ্ৰিকা",
+        "দক্ষিণ আফ্ৰিকা আৰু অষ্ট্ৰেলিয়া",
+        "স্প্ৰিংবকচ আৰু অল ব্লেকচ"
+      ],
+      "question_en": "Which teams will play in the match at Ellis Park?",
+      "options_en": [
+        "All Blacks and Australia",
+        "New Zealand and South Africa",
+        "South Africa and Australia",
+        "Springboks and All Blacks"
+      ],
+      "correct_answer_en": "South Africa and Australia",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_overcautious",
+      "review_id": 32,
+      "annotation": {
+        "error_type": "abstain_overcautious",
+        "retrieval_ok": true,
+        "abstain_reasonable": "no",
+        "review_note": "问 Ellis Park 比赛的队伍；强制预测 C=南非与澳大利亚 正确，置信度 0.247 低于阈值被拒答；正确段落 top-1，属过度拒答。"
+      }
+    },
+    {
+      "qid": "asm_q0560",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.3045,
+      "raw_confidence": 1.0,
+      "correct_option": "C",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 1.0,
+        "B": 0.7333,
+        "C": 0.8,
+        "D": 1.0
+      },
+      "features": {
+        "qid": "asm_q0560",
+        "top1_score": 0.1985,
+        "top1_top2_gap": 0.0264,
+        "retrieval_entropy": 0.9774,
+        "path_length": 1.0,
+        "option_entropy": 0.9934,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0303",
+          "score": 0.1985
+        },
+        {
+          "passage_id": "asm_p0190",
+          "score": 0.1721
+        },
+        {
+          "passage_id": "asm_p0036",
+          "score": 0.1523
+        },
+        {
+          "passage_id": "asm_p0213",
+          "score": 0.1171
+        },
+        {
+          "passage_id": "asm_p0110",
+          "score": 0.0897
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0303",
+          "passage_id": "asm_p0303",
+          "evidence_snippet": "শৃংখলাটোৰ চূড়ান্ত খেলখন অহা সপ্তাহত জোহান্সিবাৰ্গৰ এলিছ পাৰ্কত অনুষ্ঠিত হ'ব, য'ত স্পৃইংবক্সয়ে অষ্ট্ৰেলিয়াৰ লগত খেলিব",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "স্প্ৰিংবকচে তেওঁলোকৰ পৰৱৰ্তী খেলখন ক'ত খেলিব?",
+      "options_asm": [
+        "অষ্ট্ৰেলিয়া",
+        "ৰাষ্টেনবাৰ্গ",
+        "জোহান্সবাৰ্গ",
+        "নিউজিলেণ্ড"
+      ],
+      "question_en": "Where will the Springboks’ play their next match?",
+      "options_en": [
+        "Australia",
+        "Rustenburg",
+        "Johannesburg",
+        "New Zealand"
+      ],
+      "correct_answer_en": "Johannesburg",
+      "predicted_answer_en": "Australia",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 33,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问 Springboks 下一场比赛地点；正确 C=Johannesburg、预测 A=Australia；正确段落在 top-1，地点/实体匹配失败。"
+      }
+    },
+    {
+      "qid": "asm_q0573",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.4585,
+      "raw_confidence": 1.0,
+      "correct_option": "B",
+      "selected_option": "D",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.6667,
+        "B": 0.6667,
+        "C": 0.8,
+        "D": 1.0
+      },
+      "features": {
+        "qid": "asm_q0573",
+        "top1_score": 0.3393,
+        "top1_top2_gap": 0.1911,
+        "retrieval_entropy": 0.9127,
+        "path_length": 1.0,
+        "option_entropy": 0.9894,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0310",
+          "score": 0.3393
+        },
+        {
+          "passage_id": "asm_p0173",
+          "score": 0.1482
+        },
+        {
+          "passage_id": "asm_p0426",
+          "score": 0.1061
+        },
+        {
+          "passage_id": "asm_p0139",
+          "score": 0.1011
+        },
+        {
+          "passage_id": "asm_p0011",
+          "score": 0.1006
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0310",
+          "passage_id": "asm_p0310",
+          "evidence_snippet": "কেয়াৰটেকাৰ প্ৰধান মন্ত্ৰী জুলিয়া গিলাৰ্দয়ে ২০১০ চনৰ ফেডাৰেল নিৰ্বাচনৰ প্ৰচাৰৰ সময়ছোৱাত দাবী কৰিছিল যে তেওঁ বিশ্বাস কৰিছিল যে অষ্ট্ৰেলীয়া ৰাণী এলিজাবেথৰ শাসনৰ শেষত এখন গণতান্ত্ৰিক হ'ব লাগিব৷ ভোটদানৰ 34 শতাংশই এইটো মত দাঙি ধৰে, যে কুইন এলিজাবেথ দ্বিতীয় অষ্ট্ৰেলিয়াৰ শেষ সম্ৰাট হওক",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "জৰীপ কৰা লোকৰ কিমান শতাংশই অষ্ট্ৰেলিয়াক তৎকালীনভাৱে গণৰাজ্য হোৱাত সমৰ্থন কৰে?",
+      "options_asm": [
+        "31 শতাংশ",
+        "29 শতাংশ",
+        "8 শতাংশ",
+        "34 শতাংশ"
+      ],
+      "question_en": "What percentage of people surveyed support Australia becoming a republic immediately?",
+      "options_en": [
+        "31 percent",
+        "29 percent",
+        "8 percent",
+        "34 percent"
+      ],
+      "correct_answer_en": "29 percent",
+      "predicted_answer_en": "34 percent",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 34,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问支持立即建立共和制的比例；正确 B=29%、预测 D=34%；数值选项混淆，正确段落在 top-1。"
+      }
+    },
+    {
+      "qid": "asm_q0604",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.3062,
+      "raw_confidence": 0.7895,
+      "correct_option": "C",
+      "selected_option": "C",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.7154,
+        "B": 0.7267,
+        "C": 0.7895,
+        "D": 0.7184
+      },
+      "features": {
+        "qid": "asm_q0604",
+        "top1_score": 0.1363,
+        "top1_top2_gap": 0.0287,
+        "retrieval_entropy": 0.9957,
+        "path_length": 1.0,
+        "option_entropy": 0.9994,
+        "option_aggregate_score": 0.7895,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0297",
+          "score": 0.1363
+        },
+        {
+          "passage_id": "asm_p0009",
+          "score": 0.1076
+        },
+        {
+          "passage_id": "asm_p0338",
+          "score": 0.1065
+        },
+        {
+          "passage_id": "asm_p0451",
+          "score": 0.1053
+        },
+        {
+          "passage_id": "asm_p0168",
+          "score": 0.0975
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n2",
+          "parent_id": "n0",
+          "action": "add:asm_p0009",
+          "passage_id": "asm_p0009",
+          "evidence_snippet": "যেতিয়া জনসংখ্যা এটাৰ সকলো ব্যক্তি এক নিৰ্দিষ্ট সমলক্ষণপূৰ্ণ চাৰিত্ৰিক বৈশিষ্টৰ সন্দৰ্ভত সদৃশ হয় তেওঁলোকক ম’নমৰ্ফিক হিচাপে জনা যায়",
+          "score": 0.95093,
+          "depth": 1
+        }
+      ],
+      "question_asm": "প্ৰতিবাদসমূহৰ সন্দৰ্ভত কোনটো মন্তব্য সঁচা নহয়?",
+      "options_asm": [
+        "ৰাষ্ট্ৰপতি আয়োগ প্ৰতিবাদসমূহৰ এক প্ৰতিক্ৰিয়া আছিল",
+        "নিৰ্ধাৰিত সময় উকলি যোৱা নিৰ্বাচবোৰে প্ৰতিবাদসমূহৰ সূচনা কৰিছিল",
+        "প্ৰতিবাদসমূহে পূৰ্বৰ চিইপিৰ পদত্যাগ দাবী কৰিছিল",
+        "প্ৰতিবাদসমূহ কেতিয়াবা হিংসাত্মক আছিল"
+      ],
+      "question_en": "Which statement regarding the protests is not true?",
+      "options_en": [
+        "The presidential commission was a response to the protests",
+        "Overdue elections triggered the protests",
+        "Protests demanded the resignation of the prior CEP",
+        "The protests were sometimes violent"
+      ],
+      "correct_answer_en": "Protests demanded the resignation of the prior CEP",
+      "predicted_answer_en": "Protests demanded the resignation of the prior CEP",
+      "auto_suggestion": "correct",
+      "review_id": 35,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": false,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（not true）关于抗议活动；极性正确并答对 C；但正确段落未进 top-5，属依赖其他证据的偶然正确。"
+      }
+    },
+    {
+      "qid": "asm_q0612",
+      "status": "abstained_correct",
+      "correct": true,
+      "abstain": true,
+      "calibrated_confidence": 0.2882,
+      "raw_confidence": 1.0,
+      "correct_option": "B",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 2,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.4848,
+        "B": 1.0,
+        "C": 0.5897,
+        "D": 1.0
+      },
+      "features": {
+        "qid": "asm_q0612",
+        "top1_score": 0.3084,
+        "top1_top2_gap": 0.0873,
+        "retrieval_entropy": 0.9787,
+        "path_length": 1.0,
+        "option_entropy": 0.9656,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0197",
+          "score": 0.3084
+        },
+        {
+          "passage_id": "asm_p0332",
+          "score": 0.2211
+        },
+        {
+          "passage_id": "asm_p0339",
+          "score": 0.168
+        },
+        {
+          "passage_id": "asm_p0289",
+          "score": 0.1655
+        },
+        {
+          "passage_id": "asm_p0016",
+          "score": 0.1638
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n2",
+          "parent_id": "n0",
+          "action": "add:asm_p0332",
+          "passage_id": "asm_p0332",
+          "evidence_snippet": "দুৰ্ঘটনাটো পৰ্বতৰ উচ্চাংশত সংঘটিত হৈছিল, আৰু  ইয়াৰ ফলস্বৰূপে ভয়ংকৰ জুই লাগাৰ অনুমান কৰা হৈছিল",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "দুৰ্ঘটনাটোৰ কাৰণ কি বুলি বিশ্বাস কৰা হৈছিল?",
+      "options_asm": [
+        "দুৰ্গম ভূখণ্ড",
+        "ভয়ংকৰ জুই",
+        "পাহাৰীয়া অঞ্চল",
+        "বেয়া বতৰ"
+      ],
+      "question_en": "What is believed to be the cause of the crash?",
+      "options_en": [
+        "Harsh terrain",
+        "Hostile fire",
+        "Mountainous terrain",
+        "Bad weather"
+      ],
+      "correct_answer_en": "Hostile fire",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_overcautious",
+      "review_id": 36,
+      "annotation": {
+        "error_type": "abstain_overcautious",
+        "retrieval_ok": true,
+        "abstain_reasonable": "no",
+        "review_note": "问坠机原因；强制预测 B=Hostile fire 正确，置信度 0.288 低于阈值被拒答；正确段落 top-5（rank 2），属过度拒答。"
+      }
+    },
+    {
+      "qid": "asm_q0613",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.2371,
+      "raw_confidence": 1.0,
+      "correct_option": "D",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 2,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.2222,
+        "B": 1.0,
+        "C": 0.1429,
+        "D": 0.381
+      },
+      "features": {
+        "qid": "asm_q0613",
+        "top1_score": 0.2763,
+        "top1_top2_gap": 0.0104,
+        "retrieval_entropy": 0.9685,
+        "path_length": 1.0,
+        "option_entropy": 0.8069,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0197",
+          "score": 0.2763
+        },
+        {
+          "passage_id": "asm_p0332",
+          "score": 0.266
+        },
+        {
+          "passage_id": "asm_p0339",
+          "score": 0.1552
+        },
+        {
+          "passage_id": "asm_p0016",
+          "score": 0.1417
+        },
+        {
+          "passage_id": "asm_p0239",
+          "score": 0.1349
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n2",
+          "parent_id": "n0",
+          "action": "add:asm_p0332",
+          "passage_id": "asm_p0332",
+          "evidence_snippet": "দুৰ্ঘটনা হোৱা ঠাইখন বিচাৰিবলৈ কৰা প্রচেষ্টাত বিধি পথালি দিছে বেয়া বতৰ আৰু দুৰ্গম এলেকাই",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "দুৰ্ঘটনাটো কেনে ধৰণৰ ভূখণ্ডত সংঘটিত হৈছিল?",
+      "options_asm": [
+        "প্ৰতিকূল",
+        "দুৰ্গম",
+        "মিত্ৰজোঁট",
+        "পাহাৰীয়া "
+      ],
+      "question_en": "In what type of terrain did the crash occur?",
+      "options_en": [
+        "Hostile",
+        "Harsh",
+        "Coalition",
+        "Mountainous "
+      ],
+      "correct_answer_en": "Mountainous ",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 37,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": true,
+        "abstain_reasonable": "yes",
+        "review_note": "问坠机地形；正确 D=Mountainous、强制预测 B=Harsh 错误；选项词面近义混淆，置信度 0.237 拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0614",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.3517,
+      "raw_confidence": 0.9375,
+      "correct_option": "A",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.9375,
+        "B": 0.5455,
+        "C": 0.5147,
+        "D": 0.6812
+      },
+      "features": {
+        "qid": "asm_q0614",
+        "top1_score": 0.2014,
+        "top1_top2_gap": 0.064,
+        "retrieval_entropy": 0.9828,
+        "path_length": 1.0,
+        "option_entropy": 0.9786,
+        "option_aggregate_score": 0.9375,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0333",
+          "score": 0.2014
+        },
+        {
+          "passage_id": "asm_p0277",
+          "score": 0.1375
+        },
+        {
+          "passage_id": "asm_p0040",
+          "score": 0.1201
+        },
+        {
+          "passage_id": "asm_p0195",
+          "score": 0.1141
+        },
+        {
+          "passage_id": "asm_p0169",
+          "score": 0.1112
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0333",
+          "passage_id": "asm_p0333",
+          "evidence_snippet": "যদিও বানপানীৰ পিছত পানীৰ স্তৰ মাত্ৰ কিছু ফুট ওপৰত উঠিব, অধিকাৰীসকলে আশা কৰিছে যে পানীৰ তলত ক্ষয়যোৱা চেণ্ডবাৰৰ পুনৰুদ্ধাৰ কৰাৰ বাবে যথেষ্ট হ'ব",
+          "score": 0.953125,
+          "depth": 1
+        }
+      ],
+      "question_asm": "বানপানীৰ ফলস্বৰূপে বিষয়াসকলে কি আশা কৰি আছে?",
+      "options_asm": [
+        "বালিচৰৰ পুনৰুদ্ধাৰ",
+        "উপকূলৰ সৃষ্টি",
+        "হামপেক চাবৰ বৰ্ধিত সংখ্যা",
+        "বন্যপ্ৰাণীৰ অধিক বাসস্থান"
+      ],
+      "question_en": "What are officials hoping for as a result of the flood?",
+      "options_en": [
+        "The restoration of sandbars",
+        "The creation of beaches",
+        "An increased number of humpback chubs",
+        "More wildlife habitats"
+      ],
+      "correct_answer_en": "The restoration of sandbars",
+      "predicted_answer_en": "The restoration of sandbars",
+      "auto_suggestion": "correct",
+      "review_id": 38,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问洪水后官员期望的结果；正确 A=沙洲恢复，答对。"
+      }
+    },
+    {
+      "qid": "asm_q0626",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.1723,
+      "raw_confidence": 0.8988,
+      "correct_option": "C",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.7859,
+        "B": 0.8988,
+        "C": 0.4836,
+        "D": 0.6211
+      },
+      "features": {
+        "qid": "asm_q0626",
+        "top1_score": 0.2575,
+        "top1_top2_gap": 0.0542,
+        "retrieval_entropy": 0.9616,
+        "path_length": 3.0,
+        "option_entropy": 0.9811,
+        "option_aggregate_score": 0.8988,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0339",
+          "score": 0.2575
+        },
+        {
+          "passage_id": "asm_p0242",
+          "score": 0.2033
+        },
+        {
+          "passage_id": "asm_p0239",
+          "score": 0.1334
+        },
+        {
+          "passage_id": "asm_p0216",
+          "score": 0.1117
+        },
+        {
+          "passage_id": "asm_p0016",
+          "score": 0.108
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0339",
+          "passage_id": "asm_p0339",
+          "evidence_snippet": "অনুশীলনৰ সময়ত লেঞ্জ মটৰচাইকেলৰ পৰা পৰি গৈছিল, আৰু তাৰ পিছত তেওঁক সমনীয়া ৰেছাৰ জাভিয়াৰ জায়তে খুন্দা মাৰিছিল",
+          "score": 0.840951,
+          "depth": 1
+        },
+        {
+          "node_id": "n7",
+          "parent_id": "n1",
+          "action": "add:asm_p0239",
+          "passage_id": "asm_p0239",
+          "evidence_snippet": "যোৱা মাহত ইৰাণে বছৰসমূহত ইয়াৰ আটাইতকৈ বেয়া বায়ু বিপৰ্য্যয়সমূহ দেখিছিল যেতিয়া আৰ্মেলিয়ালৈ গৈ থকা এখন বিমানৰ দূৰ্ঘটনা হৈছিল, য'ত 168 জনৰ মৃত্যু হৈছিল৷ একে মাহতে অন্য এখন বিমান মাচ্ছাদৰ ৰানৱেৰ পৰা গতি কৰা দেখা গৈছিল  আৰু এখন ৱালত খুন্দা মৰাৰ পাছত সোতৰজনৰ মৃত্যু হৈছিল",
+          "score": 0.845743,
+          "depth": 2
+        },
+        {
+          "node_id": "n12",
+          "parent_id": "n7",
+          "action": "add:asm_p0016",
+          "passage_id": "asm_p0016",
+          "evidence_snippet": "হাজাৰ বছৰ পুৰণি ধ্বংসাবশেষৰ মাজত থিয় হৈও আনকি বহুদিন পূৰ্বেই শেষ হোৱা যুদ্ধৰ শব্দ আৰু গোন্ধ মনলৈ অনা, পথৰ ওপৰত ঘোঁৰাৰ খুৰাৰ খটখট শব্দ শুনা আৰু পোতাশালৰ গাঁতৰ পৰা উদয় হোৱা ভয়ৰ গোন্ধ শুনা সহজ",
+          "score": 0.881862,
+          "depth": 3
+        }
+      ],
+      "question_asm": "পিটাৰ লেঞ্জৰ কেতিয়া মৃত্যু হৈছিল?",
+      "options_asm": [
+        "পূৰ্বানুশীলনৰ লেপৰ সময়ত",
+        "তেওঁৰ বাইকৰ পৰা পৰি যোৱাৰ পিছত",
+        "চিকিৎসালয়ত",
+        "পথতে থকা চিকিৎসা কৰ্মচাৰীৰ সৈতে থাকোঁতে"
+      ],
+      "question_en": "When did Peter Lenz die?",
+      "options_en": [
+        "During the warm-up lap",
+        "After falling off his bike",
+        "At the hospital",
+        "While with on-track medical staff"
+      ],
+      "correct_answer_en": "At the hospital",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 39,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": true,
+        "abstain_reasonable": "yes",
+        "review_note": "问 Peter Lenz 何时去世；正确 C=在医院、强制预测 B=摔车后 错误；置信度 0.172 拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0634",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.3312,
+      "raw_confidence": 0.8125,
+      "correct_option": "B",
+      "selected_option": "B",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 2,
+      "path_length": 2,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.4444,
+        "B": 0.8125,
+        "C": 0.4444,
+        "D": 0.3951
+      },
+      "features": {
+        "qid": "asm_q0634",
+        "top1_score": 0.1959,
+        "top1_top2_gap": 0.0994,
+        "retrieval_entropy": 0.963,
+        "path_length": 2.0,
+        "option_entropy": 0.9663,
+        "option_aggregate_score": 0.8125,
+        "evidence_consistency": 1.0,
+        "support_count": 2.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0393",
+          "score": 0.1959
+        },
+        {
+          "passage_id": "asm_p0344",
+          "score": 0.0966
+        },
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.0944
+        },
+        {
+          "passage_id": "asm_p0481",
+          "score": 0.0886
+        },
+        {
+          "passage_id": "asm_p0430",
+          "score": 0.0883
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0012",
+          "passage_id": "asm_p0012",
+          "evidence_snippet": "এইটো এক বহুত জটিল সত্তা হয় যি এক সৰলীকৃত ব'ৰৰ ম'ডেল অনুসৰি, ইলেক্ট্ৰ'নসমূহৰ দ্বাৰা প্ৰদক্ষিণ কৰা এক কেন্দ্ৰীয় নিউক্লীয়াছৰ অনুসৰি, কিছু পৰিমাণে সূৰ্য্যটোক প্ৰদক্ষিণ কৰা গ্ৰহসমূহৰ সদৃশ হয় - 1",
+          "score": 0.8125,
+          "depth": 1
+        },
+        {
+          "node_id": "n8",
+          "parent_id": "n3",
+          "action": "add:asm_p0481",
+          "passage_id": "asm_p0481",
+          "evidence_snippet": "ৰিপ কাৰেন্টসমূহৰ তৰংগসমূহৰ পৰা ঘূৰি অহাৰ প্ৰৱাহ থাকে, যি বীচক ভাঙি প্ৰায়েই এক ৰীফ নাইবা তেনেকুৱা কিবা এটা ধৰণৰ হয়৷ পানীৰ তলৰ সংস্থিতিৰ বাবে উভতনি সোঁতটো অলপ গভীৰৰ কিছু অংশত কেন্দ্রীভূত হয় আৰু গভীৰ পানীলৈ এটা অন্তিম সোঁত এইখিনিৰ পৰাই সৃষ্টি হ’ব পাৰে",
+          "score": 0.802922,
+          "depth": 2
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, অত্যাধিক সুৰাপানৰ ফলত তলত দিয়াসমূহৰ কোনটো ইন্দ্ৰিয় অকামিলা হ'ব পাৰে?",
+      "options_asm": [
+        "শুনা",
+        "দৃষ্টি",
+        "সোৱাদ",
+        "গোন্ধ"
+      ],
+      "question_en": "According to the passage, which of the following senses can be impaired by excessive alcohol consumption?",
+      "options_en": [
+        "Hearing",
+        "Sight",
+        "Taste",
+        "Smell"
+      ],
+      "correct_answer_en": "Sight",
+      "predicted_answer_en": "Sight",
+      "auto_suggestion": "correct",
+      "review_id": 40,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问过量饮酒损伤哪种感觉；正确 B=Sight；正确段落 top-5（rank 2）并答对。"
+      }
+    },
+    {
+      "qid": "asm_q0641",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.4292,
+      "raw_confidence": 1.0,
+      "correct_option": "B",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": true,
+      "gold_rank": 3,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 1.0,
+        "B": 0.386,
+        "C": 1.0,
+        "D": 0.1667
+      },
+      "features": {
+        "qid": "asm_q0641",
+        "top1_score": 0.1879,
+        "top1_top2_gap": 0.0644,
+        "retrieval_entropy": 0.9819,
+        "path_length": 1.0,
+        "option_entropy": 0.8642,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0440",
+          "score": 0.1879
+        },
+        {
+          "passage_id": "asm_p0061",
+          "score": 0.1235
+        },
+        {
+          "passage_id": "asm_p0347",
+          "score": 0.1085
+        },
+        {
+          "passage_id": "asm_p0455",
+          "score": 0.1047
+        },
+        {
+          "passage_id": "asm_p0228",
+          "score": 0.1044
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0347",
+          "passage_id": "asm_p0347",
+          "evidence_snippet": "পৰ্যটকৰ ভ্ৰমণৰ প্ৰৱেশৰ খৰচ বেছি, শাৰীৰিক সুস্থতাৰ প্ৰয়োজন, কেৱল গ্ৰীষ্মকালত নৱেম্বৰ-ফেব্ৰুৱাৰীলৈহে যাব পাৰে আৰু কেৱল পেনিছুলা, আইলেণ্ড আৰু ৰছ সাগৰতে সীমিত",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "পৰ্বতাৰোহণত আগ্ৰহী পৰ্যটক এগৰাকীে এণ্টাৰ্টিকাৰ কোনটো অংশ ভ্ৰমণ কৰিব পাৰে?",
+      "options_asm": [
+        "ৰছ সাগৰ",
+        "সমুদ্ৰ দুৰৱৰ্তী এলেকা",
+        "পেনিছুলা",
+        "দ্বীপপুঞ্জ"
+      ],
+      "question_en": "A tourist interested in mountaineering might visit which part of Antartica?",
+      "options_en": [
+        "The Ross Sea",
+        "The Inland area",
+        "The Peninsula",
+        "The Islands"
+      ],
+      "correct_answer_en": "The Inland area",
+      "predicted_answer_en": "The Ross Sea",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 41,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问登山游客适合去南极哪部分；正确 B=Inland area、预测 A=Ross Sea；正确段落 top-5（rank 2），语义匹配失败。"
+      }
+    },
+    {
+      "qid": "asm_q0677",
+      "status": "answered_wrong",
+      "correct": false,
+      "abstain": false,
+      "calibrated_confidence": 0.5695,
+      "raw_confidence": 0.9073,
+      "correct_option": "C",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.9073,
+        "B": 0.642,
+        "C": 0.7788,
+        "D": 0.7555
+      },
+      "features": {
+        "qid": "asm_q0677",
+        "top1_score": 0.4896,
+        "top1_top2_gap": 0.4016,
+        "retrieval_entropy": 0.7165,
+        "path_length": 3.0,
+        "option_entropy": 0.9946,
+        "option_aggregate_score": 0.9073,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0367",
+          "score": 0.4896
+        },
+        {
+          "passage_id": "asm_p0035",
+          "score": 0.088
+        },
+        {
+          "passage_id": "asm_p0043",
+          "score": 0.0705
+        },
+        {
+          "passage_id": "asm_p0041",
+          "score": 0.0603
+        },
+        {
+          "passage_id": "asm_p0019",
+          "score": 0.0599
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n5",
+          "parent_id": "n0",
+          "action": "add:asm_p0019",
+          "passage_id": "asm_p0019",
+          "evidence_snippet": "স্বাস্থ্যকৰ শক্তিৰ ভাৰসাম্য ৰক্ষা কৰা, পৰ্যাপ্ত পৰিমাণে পানী খোৱাৰ অভ্যাস কৰা আৰু বিভিন্ন ধৰণৰ ছাপ্লিমেণ্টৰ ব্যৱহাৰৰ অভ্যাসে ক্ৰীড়াবিদসকলক নিজৰ পাৰদৰ্শিতা উন্নত কৰা আৰু নিজৰ খেল অধিক উপভোগ কৰাত সহায় কৰে",
+          "score": 0.855388,
+          "depth": 1
+        },
+        {
+          "node_id": "n17",
+          "parent_id": "n5",
+          "action": "add:asm_p0035",
+          "passage_id": "asm_p0035",
+          "evidence_snippet": "নিয়মিত কাৰ্য্যকলাপত অংশগ্ৰহণ কৰা সকলক বিষাদৰ ঋণাত্মক ধাৰণাৰ সন্দৰ্ভত অধিক সমৰ্থনৰ প্ৰয়োজন হয় যি পুৰণা বিষাদ আৰু অস্বস্তিৰ পাৰ্থক্যসমূহক সামান্য শাৰীৰিক গতিবিধিৰ পৰা অনুভৱ কৰে৷",
+          "score": 0.75816,
+          "depth": 2
+        },
+        {
+          "node_id": "n44",
+          "parent_id": "n17",
+          "action": "add:asm_p0367",
+          "passage_id": "asm_p0367",
+          "evidence_snippet": "১৯৯৪ চনত আজেৰবাইজনৰ জাতীগতৰূপে আৰ্মেনিয়ান - কাৰাবাস অঞ্চলে আজেৰিৰ বিৰুদ্ধে যুদ্ধ ঘোষণা কৰিছিল",
+          "score": 0.892944,
+          "depth": 3
+        }
+      ],
+      "question_asm": "আজেৰবাইজন আৰু আৰ্মেনিয়াৰ মাজৰ সম্পৰ্কক কিহে প্ৰভাৱিত কৰি আছে?",
+      "options_asm": [
+        "আজেৰবাইজনত বাস কৰা আৰ্মেনিয়ানসকল",
+        "1994 চনৰ যুদ্ধ",
+        "কূটনৈতিক যুক্তিসমূহ",
+        "নাগ’ৰ্ন-কাৰাবাস অঞ্চল "
+      ],
+      "question_en": "What continues to affect relations between Azerbaijan and Armenia?",
+      "options_en": [
+        "Armenians that live in Azerbaijan",
+        "The war of 1994",
+        "Diplomatic arguments",
+        "Nagorno-Karabakh region "
+      ],
+      "correct_answer_en": "Diplomatic arguments",
+      "predicted_answer_en": "Armenians that live in Azerbaijan",
+      "auto_suggestion": "evidence_mismatch",
+      "review_id": 42,
+      "annotation": {
+        "error_type": "evidence_mismatch",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问阿塞拜疆与亚美尼亚关系持续受什么影响；正确 C=外交争执、预测 A=居住在阿塞拜疆的亚美尼亚人，置信度 0.570；正确段落在 top-1。"
+      }
+    },
+    {
+      "qid": "asm_q0719",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.4165,
+      "raw_confidence": 0.9394,
+      "correct_option": "B",
+      "selected_option": "B",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.8929,
+        "B": 0.9394,
+        "C": 0.7419,
+        "D": 0.8469
+      },
+      "features": {
+        "qid": "asm_q0719",
+        "top1_score": 0.3509,
+        "top1_top2_gap": 0.189,
+        "retrieval_entropy": 0.8882,
+        "path_length": 1.0,
+        "option_entropy": 0.9973,
+        "option_aggregate_score": 0.9394,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0389",
+          "score": 0.3509
+        },
+        {
+          "passage_id": "asm_p0149",
+          "score": 0.1619
+        },
+        {
+          "passage_id": "asm_p0223",
+          "score": 0.1027
+        },
+        {
+          "passage_id": "asm_p0158",
+          "score": 0.0841
+        },
+        {
+          "passage_id": "asm_p0116",
+          "score": 0.0828
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0223",
+          "passage_id": "asm_p0223",
+          "evidence_snippet": "বাৰ্ড ফ্লুৰ তীব্ৰতা মানৱ ঘাতক হ'ব পাৰে, H5N1 বিজানু এটা মৰা বনৰীয়া হাঁহত নিশ্চিত কৰা হৈছে, পূৱ ফ্ৰান্সৰ লিয়নৰ সমীপৰ মাৰ্ছলেণ্ডত সোমবাৰে পোৱা গৈছিল",
+          "score": 0.988981,
+          "depth": 1
+        }
+      ],
+      "question_asm": "তলত দিয়াসমূহৰ কোনটো বেলজিয়াম বা চুইজাৰলেণ্ডৰ দৰে ফ্ৰান্সৰ ক্ষেত্ৰত একে নহয়?",
+      "options_asm": [
+        "সকলোবোৰ শব্দৰ উচ্চাৰণ",
+        "সংখ্যা পদ্ধতি",
+        "বিদ্যালয়সমূহত শিকোৱা আদৰ্শ ফৰাচী",
+        "কিছুমান ফৰাচী শব্দবোৰৰৰ বৰ্ণবিন্যাস"
+      ],
+      "question_en": "Which of the following is not the same in France as it is in Belgium or Switzerland?",
+      "options_en": [
+        "The pronunciation of all words",
+        "The numbering system",
+        "The standard French taught in schools",
+        "The spelling of some French words"
+      ],
+      "correct_answer_en": "The numbering system",
+      "predicted_answer_en": "The numbering system",
+      "auto_suggestion": "correct",
+      "review_id": 43,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（not the same）关于法国与比利时/瑞士；极性正确，答对 B=编号系统。"
+      }
+    },
+    {
+      "qid": "asm_q0722",
+      "status": "abstained_correct",
+      "correct": true,
+      "abstain": true,
+      "calibrated_confidence": 0.2421,
+      "raw_confidence": 0.8891,
+      "correct_option": "C",
+      "selected_option": "C",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.8235,
+        "B": 0.8659,
+        "C": 0.8891,
+        "D": 0.7671
+      },
+      "features": {
+        "qid": "asm_q0722",
+        "top1_score": 0.1472,
+        "top1_top2_gap": 0.0369,
+        "retrieval_entropy": 0.9824,
+        "path_length": 3.0,
+        "option_entropy": 0.9989,
+        "option_aggregate_score": 0.8891,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0391",
+          "score": 0.1472
+        },
+        {
+          "passage_id": "asm_p0119",
+          "score": 0.1103
+        },
+        {
+          "passage_id": "asm_p0209",
+          "score": 0.0861
+        },
+        {
+          "passage_id": "asm_p0118",
+          "score": 0.0827
+        },
+        {
+          "passage_id": "asm_p0368",
+          "score": 0.0824
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0391",
+          "passage_id": "asm_p0391",
+          "evidence_snippet": "যদিহে আপোনাৰ ফোনত ডাটা সংযোগ নাথাকে বা যেতিয়া এইটো সীমাৰ বাহিৰত থাকে, তেতিয়া এইবোৰৰ কাৰ্যক্ষমতা সীমিত বা উপলদ্ধ নোহোৱা হৈ যাব পাৰে",
+          "score": 0.854816,
+          "depth": 1
+        },
+        {
+          "node_id": "n9",
+          "parent_id": "n1",
+          "action": "add:asm_p0368",
+          "passage_id": "asm_p0368",
+          "evidence_snippet": "ছাৰ্লট, উত্তৰ কেৰ'লিনাৰ শক্তিশালী পইন্টসমূহৰ ভিতৰত এটা, হৈছে যে এইটোৰ পৰিয়ালসমূহৰ বাবে উচ্চ-মানদণ্ডৰ বিকল্পসমূহৰ এক প্ৰচুৰতা থাকে৷ বাসিন্দাসকলে প্ৰায় কয় যে তাত থাকিবলৈ যোৱাৰ প্ৰধান কাৰণ হ'ল পাৰিবাৰিক মিত্ৰতা, আৰু পৰিদৰ্শকসকলে সৰু লৰা-ছোৱালী থকা চহৰখন উপভোগ কৰিবলৈ বেছি সহজ পায়",
+          "score": 0.861553,
+          "depth": 2
+        },
+        {
+          "node_id": "n12",
+          "parent_id": "n9",
+          "action": "add:asm_p0118",
+          "passage_id": "asm_p0118",
+          "evidence_snippet": "ইটালিয়ান ভাষাও দৈনিক ভাষা হিচাপে ৰাজ্যখনত কাম কৰা অধিকাংশই  ব্যৱহাৰ  কৰিছিল আনহাতে লেটিন সাধাৰণতে ধৰ্মীয় অনুষ্ঠানত ব্যৱহাৰ হৈছিল",
+          "score": 0.869653,
+          "depth": 3
+        }
+      ],
+      "question_asm": "কি পৰিস্থিতিত এটা ষ্টেণ্ডএল’ন জিপিএছ ডিভাইচ ব্যৱহাৰ কৰাটো জিপিএছ নেভিগেশ্বন এপ্প ব্যৱহাৰ কৰাতকৈ অধিক সুবিধাজনক হ'ব?",
+      "options_asm": [
+        "যেতিয়া আপুনি টকা ৰাহি কৰিবলৈ চেষ্টা কৰে",
+        "যেতিয়া আপুনি নিশ্চিত থাকে যে আপোনাৰ এটা ডাটা সংযোগ থাকিব",
+        "যেতিয়া আপুনি সীমাৰ বাহিৰলৈ যায়",
+        "যেতিয়া আপুনি ডিভাইচ এটা ভাড়ালৈ ল'ব নিবিচাৰে"
+      ],
+      "question_en": "When would using a standalone GPS device be more convenient than a GPS navigation app?",
+      "options_en": [
+        "When you’re trying to save money",
+        "When you’re sure you’ll have a data connection",
+        "When you’re going out of range",
+        "When you don’t want to rent a device"
+      ],
+      "correct_answer_en": "When you’re going out of range",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_overcautious",
+      "review_id": 44,
+      "annotation": {
+        "error_type": "abstain_overcautious",
+        "retrieval_ok": true,
+        "abstain_reasonable": "no",
+        "review_note": "问何时独立 GPS 比手机导航应用更方便；强制预测 C=超出信号覆盖时 正确，置信度 0.242 低于阈值被拒答；正确段落 top-1，属过度拒答。"
+      }
+    },
+    {
+      "qid": "asm_q0732",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.4111,
+      "raw_confidence": 1.0,
+      "correct_option": "A",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 1.0,
+        "B": 0.8182,
+        "C": 0.381,
+        "D": 0.8182
+      },
+      "features": {
+        "qid": "asm_q0732",
+        "top1_score": 0.1975,
+        "top1_top2_gap": 0.0724,
+        "retrieval_entropy": 0.9434,
+        "path_length": 1.0,
+        "option_entropy": 0.963,
+        "option_aggregate_score": 1.0,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0396",
+          "score": 0.1975
+        },
+        {
+          "passage_id": "asm_p0314",
+          "score": 0.1251
+        },
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.0827
+        },
+        {
+          "passage_id": "asm_p0481",
+          "score": 0.0709
+        },
+        {
+          "passage_id": "asm_p0020",
+          "score": 0.0688
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0396",
+          "passage_id": "asm_p0396",
+          "evidence_snippet": "হীমবাহসমূহ স্থীৰ নহয়, কিন্তু পৰ্বতত তললৈ বৈ যায়৷ এইটোৰ কাৰণে ফাট, সংকীৰ্ণ ফাট হ'ব, যি হয়তো হীম ব্ৰীজসমূহৰ দ্বাৰা অস্পষ্ট্য হয়৷ বৰফৰ গুহাবোৰৰ দুৱাৰ আৰু চাল খহিব পাৰে আৰু ফাঁটবোৰ বন্ধ হব পাৰে",
+          "score": 1.0,
+          "depth": 1
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, এইবোৰৰ কোনটো হীম ব্ৰীজসমূহে লুকুৱাব পাৰে?",
+      "options_asm": [
+        "ফাঁট",
+        "বৰফৰ গুহাসমূহ",
+        "দেৱালসমূহ",
+        "ডাঙৰ ব্লকসমূহ"
+      ],
+      "question_en": "According to the passage, which of these can be hidden by snow bridges?",
+      "options_en": [
+        "Cracks",
+        "Ice caves",
+        "Walls",
+        "Large blocks"
+      ],
+      "correct_answer_en": "Cracks",
+      "predicted_answer_en": "Cracks",
+      "auto_suggestion": "correct",
+      "review_id": 45,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "问雪桥可隐藏什么；正确 A=Cracks，答对。"
+      }
+    },
+    {
+      "qid": "asm_q0763",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.2423,
+      "raw_confidence": 0.8697,
+      "correct_option": "C",
+      "selected_option": "A",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.8697,
+        "B": 0.7469,
+        "C": 0.7658,
+        "D": 0.7979
+      },
+      "features": {
+        "qid": "asm_q0763",
+        "top1_score": 0.1486,
+        "top1_top2_gap": 0.0422,
+        "retrieval_entropy": 0.9867,
+        "path_length": 3.0,
+        "option_entropy": 0.9988,
+        "option_aggregate_score": 0.8697,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0413",
+          "score": 0.1486
+        },
+        {
+          "passage_id": "asm_p0364",
+          "score": 0.1064
+        },
+        {
+          "passage_id": "asm_p0225",
+          "score": 0.0982
+        },
+        {
+          "passage_id": "asm_p0340",
+          "score": 0.0954
+        },
+        {
+          "passage_id": "asm_p0027",
+          "score": 0.0822
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0225",
+          "passage_id": "asm_p0225",
+          "evidence_snippet": "স্বাস্থ্য মন্ত্ৰীয়ে দ্ৰব্যসমূহ আইনসঙ্গত ভাৱে গ্ৰহণ কৰি প্ৰত্যেক ব্যক্তিৰ উন্নয়ন হোৱাটোত গুৰুত্ব প্ৰদান কৰিছিল, আৰু ঔষধ-সম্পৰ্কীয় বিষয়টো কিছুমান অসাংবিধানিক পৰিবৰ্তন হোৱাৰ বাবে পাছত পৰ্যালোচনা কৰিব বিচাৰিছিল",
+          "score": 0.803214,
+          "depth": 1
+        },
+        {
+          "node_id": "n15",
+          "parent_id": "n3",
+          "action": "add:asm_p0340",
+          "passage_id": "asm_p0340",
+          "evidence_snippet": "উৰাজাহাজত যাত্ৰা কৰাটো যিকোনো বয়স আৰু ক্ষেত্ৰৰ লোকৰ বাবে ভয়ানক হ'ব পাৰে, বিশেষকৈ যিসকলে আগতে আকাশীভ্ৰমণ কৰা নাই বা পূৰ্বে ভয়াবহ অভিজ্ঞতাৰ সন্মুখীন হৈছে",
+          "score": 0.764581,
+          "depth": 2
+        },
+        {
+          "node_id": "n23",
+          "parent_id": "n15",
+          "action": "add:asm_p0413",
+          "passage_id": "asm_p0413",
+          "evidence_snippet": "বহুতো কাৰণৰ বাবে সিহঁত ৱেব প্ৰতিনিধিতকৈ শ্ৰেষ্ঠ; যেনে সেইটোৱে কেৱল httpৰ নহয়, বৰঞ্চ ইণ্টাৰনেটৰ সমস্ত যাতায়তৰ পুনঃমাৰ্গ কৰে",
+          "score": 0.850168,
+          "depth": 3
+        }
+      ],
+      "question_asm": "কেনেকুৱা পৰিস্থিতিত ব্যক্তিগত ভিপিএন প্ৰদানকাৰীৰ বিপৰীতে ৱেব প্ৰক্সি বাছনি কৰাটো ব্যৱহাৰকাৰীৰ বাবে পৰ্যাপ্ত হ'ব?",
+      "options_asm": [
+        "ব্যৱহাৰকাৰীয়ে সকলো যাতায়াতৰ পুনঃমাৰ্গ কৰিব বিচাৰে",
+        "ব্যৱহাৰকাৰীয়ে যিমান সম্ভৱ চেঞ্চৰশ্বিপ আৰু চোৰাংচোৱাগিৰি পৰিহাৰ কৰাৰ বিষয়ে চিন্তিত হয়",
+        "ব্যৱহাৰকাৰীয়ে প্ৰাথমিকভাৱে এইচটিটিপি যাতায়াতৰ পুনঃমাৰ্গ কৰি আছে",
+        "ব্যৱহাৰকাৰীৰ কাৰ্যকলাপৰ বাবে এক মজলীয়াৰ পৰা উচ্চমানৰ বেণ্ডউইথৰ প্ৰয়োজন"
+      ],
+      "question_en": "In which scenario would choosing a web proxy over a personal VPN provider be sufficient for the user?",
+      "options_en": [
+        "The user wants to reroute all traffic",
+        "The user is concerned with avoiding censorship and spying as much as possible",
+        "The user is primarily rerouting http traffic",
+        "The user’s activity requires a moderate to high level of bandwidth"
+      ],
+      "correct_answer_en": "The user is primarily rerouting http traffic",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 46,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": true,
+        "abstain_reasonable": "yes",
+        "review_note": "问何时网页代理足以替代个人 VPN；正确 C=主要用于改道 http 流量、强制预测 A=想改道所有流量 错误；置信度 0.242 拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0764",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.3247,
+      "raw_confidence": 0.8489,
+      "correct_option": "D",
+      "selected_option": "D",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": true,
+      "top5_hit": true,
+      "gold_rank": 1,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.8063,
+        "B": 0.7133,
+        "C": 0.8145,
+        "D": 0.8489
+      },
+      "features": {
+        "qid": "asm_q0764",
+        "top1_score": 0.105,
+        "top1_top2_gap": 0.0062,
+        "retrieval_entropy": 0.9958,
+        "path_length": 1.0,
+        "option_entropy": 0.9985,
+        "option_aggregate_score": 0.8489,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0413",
+          "score": 0.105
+        },
+        {
+          "passage_id": "asm_p0297",
+          "score": 0.0988
+        },
+        {
+          "passage_id": "asm_p0451",
+          "score": 0.0814
+        },
+        {
+          "passage_id": "asm_p0009",
+          "score": 0.0809
+        },
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.0807
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n4",
+          "parent_id": "n0",
+          "action": "add:asm_p0009",
+          "passage_id": "asm_p0009",
+          "evidence_snippet": "যেতিয়া ব্যক্তি বিশেষে এটা বিশেষ ক্ষেত্ৰত বহু প্ৰকাৰৰ প্ৰদৰ্শন কৰে তেওঁলোক বহুৰূপক",
+          "score": 0.960872,
+          "depth": 1
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, ভিপিএন আৰু ৱেব প্ৰক্সিৰ সন্দৰ্ভত তলত দিয়াসমূহৰ কোনটো মন্তব্য সঁচা নহয়?",
+      "options_asm": [
+        "ভিপিএনবোৰে সাধাৰণতে ৱেব প্ৰক্সিতকৈ বেছি বেণ্ডউইথ প্ৰদান কৰে",
+        "ৱেব প্ৰক্সিবোৰে সকলো ৱেব যাতায়াতৰ পুনঃমাৰ্গ কৰিব নোৱাৰে",
+        "ভিপিএনৰ তুলনাত ৱেব প্ৰক্সিৰ সেৱাৰ মানদণ্ড কম",
+        "ভিপিএনবোৰে কেৱল http যাতায়াতৰ পুনঃমাৰ্গ কৰিব পাৰে"
+      ],
+      "question_en": "According to the passage, which of the following statements about VPNs and web proxies is not true?",
+      "options_en": [
+        "VPNs typically offer higher bandwidth than web proxies",
+        "Web proxies cannot reroute all web traffic",
+        "Web proxies have lower service quality compared to VPNs",
+        "VPNs can only reroute http traffic"
+      ],
+      "correct_answer_en": "VPNs can only reroute http traffic",
+      "predicted_answer_en": "VPNs can only reroute http traffic",
+      "auto_suggestion": "correct",
+      "review_id": 47,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": true,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（not true）关于 VPN 与网页代理；极性正确，答对 D=VPN 只能改道 http 流量。"
+      }
+    },
+    {
+      "qid": "asm_q0816",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.1559,
+      "raw_confidence": 0.6059,
+      "correct_option": "C",
+      "selected_option": "D",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.4548,
+        "B": 0.5298,
+        "C": 0.5133,
+        "D": 0.6059
+      },
+      "features": {
+        "qid": "asm_q0816",
+        "top1_score": 0.1445,
+        "top1_top2_gap": 0.026,
+        "retrieval_entropy": 0.9931,
+        "path_length": 3.0,
+        "option_entropy": 0.9962,
+        "option_aggregate_score": 0.6059,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0061",
+          "score": 0.1445
+        },
+        {
+          "passage_id": "asm_p0110",
+          "score": 0.1185
+        },
+        {
+          "passage_id": "asm_p0192",
+          "score": 0.1071
+        },
+        {
+          "passage_id": "asm_p0066",
+          "score": 0.1028
+        },
+        {
+          "passage_id": "asm_p0474",
+          "score": 0.0949
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0061",
+          "passage_id": "asm_p0061",
+          "evidence_snippet": "যাত্ৰীসকলে এখন নিদিষ্ট দেশৰ বিভিন্ন স্থানচিহ্নসমূহ পৰিদৰ্শন কৰিব পাৰে নাইবা তেওঁলোকে মাত্ৰ 1 টা অঞ্চলত কেন্দ্ৰীভূত কৰিবলৈ সহজভাৱে বাছি ল'ব পাৰে৷",
+          "score": 0.47619,
+          "depth": 1
+        },
+        {
+          "node_id": "n32",
+          "parent_id": "n1",
+          "action": "add:asm_p0474",
+          "passage_id": "asm_p0474",
+          "evidence_snippet": "ভিক্টোৰিয়া ফলছ হৈছে জিম্বাবোৱেৰ পশ্চিম প্ৰান্তত লিভিংষ্ট'ন, জাম্বিয়াৰ সীমান্তত আৰু বষ্টৱানাৰ কাষত থকা এখন চহৰ",
+          "score": 0.509453,
+          "depth": 2
+        },
+        {
+          "node_id": "n37",
+          "parent_id": "n32",
+          "action": "add:asm_p0192",
+          "passage_id": "asm_p0192",
+          "evidence_snippet": "\"\"\"\"\"\"\"আমি ২০০৫চনৰ অৱস্থাৰ পৰা ২০২০চনলৈকে এটা উল্লেখনীয় হাৰত GDPৰ প্ৰতি ইউনিটত কাৰ্বন ডাইঅক্সাইডৰ নিৰ্গমন হ্ৰাস কৰিবলৈ চেষ্টা কৰিম,\"\"\"\" হোৱে কৈছিল",
+          "score": 0.585454,
+          "depth": 3
+        }
+      ],
+      "question_asm": "যদি কোনো পৰ্যটকে চিতাবাঘৰ আটাইতকৈ সম্ভৱপৰ স্পষ্ট দৃশ্য দেখাৰ আশা কৰে তেন্তে তেওঁলোকে কি কৰা উচিত?",
+      "options_asm": [
+        "এক হাইকিং ছাফাৰী",
+        "এক বুশ্ব ৱাক",
+        "বাইন’কুলাৰৰ ব্যৱহাৰ",
+        "বাহন এখন লৈ ষ্টেণ্ডাৰ্ড সঁজুলি ব্যৱহাৰ"
+      ],
+      "question_en": "What should a tourist do if they are hoping for the clearest possible sighting of a cheetah?",
+      "options_en": [
+        "Go on a hiking safari",
+        "Go on a bush walk",
+        "Use binoculars",
+        "Take a car and use standard equipment"
+      ],
+      "correct_answer_en": "Use binoculars",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 48,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": false,
+        "abstain_reasonable": "yes",
+        "review_note": "问想最清晰看到猎豹应怎么做；正确 C=用双筒望远镜、强制预测 D=坐车用标准装备 错误；正确段落未进 top-5，拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0817",
+      "status": "abstained_wrong",
+      "correct": false,
+      "abstain": true,
+      "calibrated_confidence": 0.202,
+      "raw_confidence": 0.7718,
+      "correct_option": "B",
+      "selected_option": "D",
+      "neg_pred": false,
+      "neg_en": false,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 3,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.3056,
+        "B": 0.5967,
+        "C": 0.4406,
+        "D": 0.7718
+      },
+      "features": {
+        "qid": "asm_q0817",
+        "top1_score": 0.1163,
+        "top1_top2_gap": 0.0076,
+        "retrieval_entropy": 0.9995,
+        "path_length": 3.0,
+        "option_entropy": 0.9603,
+        "option_aggregate_score": 0.7718,
+        "evidence_consistency": 1.0,
+        "support_count": 3.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0036",
+          "score": 0.1163
+        },
+        {
+          "passage_id": "asm_p0262",
+          "score": 0.1087
+        },
+        {
+          "passage_id": "asm_p0435",
+          "score": 0.1079
+        },
+        {
+          "passage_id": "asm_p0015",
+          "score": 0.1069
+        },
+        {
+          "passage_id": "asm_p0034",
+          "score": 0.1024
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n3",
+          "parent_id": "n0",
+          "action": "add:asm_p0435",
+          "passage_id": "asm_p0435",
+          "evidence_snippet": "সংক্ৰমিত ৰোগে অথবা হিংস্ৰ জন্তুৱে শক্তি প্ৰয়োগ কৰি মানুহক আঘাতপ্ৰাপ্ত অথবা হত্যা কৰিব পাৰে, সচৰাচৰ নিগনিৰ দৰে বাচিব নোৱাৰে",
+          "score": 0.660494,
+          "depth": 1
+        },
+        {
+          "node_id": "n18",
+          "parent_id": "n3",
+          "action": "add:asm_p0015",
+          "passage_id": "asm_p0015",
+          "evidence_snippet": "এছিংক্ৰনাছ বাৰ্তালাপে আনৰ প্ৰতি প্ৰতিক্ৰিয়া প্ৰদৰ্শন কৰাৰ সময় হ্ৰাস কৰাত উৎসাহিত কৰে",
+          "score": 0.689833,
+          "depth": 2
+        },
+        {
+          "node_id": "n24",
+          "parent_id": "n18",
+          "action": "add:asm_p0262",
+          "passage_id": "asm_p0262",
+          "evidence_snippet": "\"\"খেলখনৰ পাছত, ক্লে ক'ৰ্টৰ সম্ৰাটে কৈছিল, \"\"\"\"বহুতো গুৰুত্বপূৰ্ণ প্ৰতিযোগিতাৰ চূড়ান্ত পৰ্যায়ত উপনীত হোৱাটোতেই মোৰ বাবে উৎফুল্লিত হোৱাৰ বিষয়",
+          "score": 0.756014,
+          "depth": 3
+        }
+      ],
+      "question_asm": "পাঠাংশৰ ভিত্তিত, বাহন এখনত ছাফাৰী ভ্ৰমণৰ সময়ত কেনে প্ৰকাৰৰ জন্তুৰ মুখামুখি হোৱাৰ সম্ভাৱনা থাকে?",
+      "options_asm": [
+        "সিংহ",
+        "জিৰাফ ",
+        "নাহৰফুটুকী বাঘ",
+        "চিতা বাঘ"
+      ],
+      "question_en": "Based on the passage, which type of animal is a visitor likely to encounter during a safari excursion in a vehicle?",
+      "options_en": [
+        "Lions",
+        "Giraffes ",
+        "Leopards",
+        "Cheetahs"
+      ],
+      "correct_answer_en": "Giraffes ",
+      "predicted_answer_en": null,
+      "auto_suggestion": "abstain_appropriate",
+      "review_id": 49,
+      "annotation": {
+        "error_type": "abstain_appropriate",
+        "retrieval_ok": false,
+        "abstain_reasonable": "yes",
+        "review_note": "问乘车游猎可能遇到哪种动物；正确 B=Giraffes、强制预测 D=Cheetahs 错误；正确段落未进 top-5，拒答合理。"
+      }
+    },
+    {
+      "qid": "asm_q0863",
+      "status": "answered_correct",
+      "correct": true,
+      "abstain": false,
+      "calibrated_confidence": 0.4051,
+      "raw_confidence": 0.8571,
+      "correct_option": "D",
+      "selected_option": "D",
+      "neg_pred": true,
+      "neg_en": true,
+      "top1_hit": false,
+      "top5_hit": false,
+      "gold_rank": null,
+      "path_length": 1,
+      "node_count": 59,
+      "option_support": {
+        "A": 0.7527,
+        "B": 0.85,
+        "C": 0.798,
+        "D": 0.8571
+      },
+      "features": {
+        "qid": "asm_q0863",
+        "top1_score": 0.1419,
+        "top1_top2_gap": 0.0675,
+        "retrieval_entropy": 0.9688,
+        "path_length": 1.0,
+        "option_entropy": 0.999,
+        "option_aggregate_score": 0.8571,
+        "evidence_consistency": 1.0,
+        "support_count": 1.0,
+        "conflict_count": 0.0
+      },
+      "retrieved": [
+        {
+          "passage_id": "asm_p0415",
+          "score": 0.1419
+        },
+        {
+          "passage_id": "asm_p0012",
+          "score": 0.0744
+        },
+        {
+          "passage_id": "asm_p0060",
+          "score": 0.0701
+        },
+        {
+          "passage_id": "asm_p0398",
+          "score": 0.0698
+        },
+        {
+          "passage_id": "asm_p0020",
+          "score": 0.0677
+        }
+      ],
+      "path": [
+        {
+          "node_id": "n1",
+          "parent_id": "n0",
+          "action": "add:asm_p0415",
+          "passage_id": "asm_p0415",
+          "evidence_snippet": "দেখা পোৱা দুটা প্ৰধান আখৰ হ'ল c আৰু g, নিম্নলিখিত স্বৰবৰ্ণ অনুসৰি ইহঁতৰ উচ্চাৰণ ভিন্ন হয়",
+          "score": 0.975057,
+          "depth": 1
+        }
+      ],
+      "question_asm": "পাঠাংশ অনুসৰি, আঁচনিখনত নিম্নলিখিত কোনটো দেখুওৱাৰ প্ৰয়োজন নাই?",
+      "options_asm": [
+        "দাবী কৰিবলৈ আন্তৰ্জাতিক ফোন নম্বৰ",
+        "বীমাকৰ্তাৰ ইমেইল ঠিকনা",
+        "অনুমোদনৰ বাবে আন্তৰ্জাতিক ফোন নম্বৰ",
+        "পলিচী ধাৰকৰ ইমেইল ঠিকনা"
+      ],
+      "question_en": "According to the passage, which of the following does not need to be shown on the policy?",
+      "options_en": [
+        "International phone numbers for making claims",
+        "The insurer’s email address",
+        "International phone numbers for authorizations",
+        "The policy holder’s email address"
+      ],
+      "correct_answer_en": "The policy holder’s email address",
+      "predicted_answer_en": "The policy holder’s email address",
+      "auto_suggestion": "correct",
+      "review_id": 50,
+      "annotation": {
+        "error_type": "correct",
+        "retrieval_ok": false,
+        "abstain_reasonable": "na",
+        "review_note": "否定题（does not need to be shown）；极性正确并答对 D=保单持有人邮箱；正确段落未进 top-5，属偶然正确。"
+      }
+    }
+  ]
+}
