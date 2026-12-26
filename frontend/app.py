@@ -18,6 +18,7 @@
     浏览器打开 http://127.0.0.1:7860
 """
 import html
+import json
 import os
 import sys
 from pathlib import Path
@@ -68,6 +69,26 @@ def get_system():
     return _SYSTEM
 
 
+# E8 LLM 零样本判题对照结果（预计算，仅用于前端展示，不实时调 API）
+def _load_llm_results():
+    p = ROOT / "results" / "e8_llm_judge.json"
+    if not p.exists():
+        return {}, None
+    data = json.load(open(p, encoding="utf-8"))
+    return {r["qid"]: r for r in data.get("records", [])}, data
+
+
+LLM_BY_QID, LLM_SUMMARY = _load_llm_results()
+_QID_BY_QUESTION = None
+
+
+def _question_index():
+    global _QID_BY_QUESTION
+    if _QID_BY_QUESTION is None:
+        _QID_BY_QUESTION = {q["question"].strip(): q["question_id"] for q in get_system().questions}
+    return _QID_BY_QUESTION
+
+
 def esc(t):
     return html.escape(str(t))
 
@@ -94,7 +115,7 @@ def _error_outputs(msg):
         err_html, placeholder, placeholder,
         pd.DataFrame(columns=PATH_COLS), placeholder,
         pd.DataFrame(columns=FEAT_COLS),
-        placeholder, placeholder, "—",
+        placeholder, placeholder, "—", placeholder,
     )
 
 
@@ -369,6 +390,62 @@ def render_timing(res):
     )
 
 
+def render_llm_compare(res):
+    """LLM 对照判题：预计算的 deepseek-flash 零样本结果 vs 本系统字符链路。"""
+    if LLM_SUMMARY is None:
+        return f'<div style="{CARD}color:#64748b;">（未找到 E8 LLM 对照结果）</div>'
+    acc = float(LLM_SUMMARY.get("accuracy", 0.0))
+    qid = _question_index().get((res.get("question") or "").strip())
+
+    header = (
+        '<div style="margin:0 0 8px 0;padding:8px 12px;border-radius:10px;'
+        'background:linear-gradient(120deg,#7c2d12,#b45309);color:#fff7ed;">'
+        '<div style="font-size:12px;font-weight:800;letter-spacing:1.5px;">'
+        'LLM 对照判题 · deepseek-flash 零样本</div>'
+        f'<div style="font-size:12px;color:#fed7aa;margin-top:2px;">test 185 题准确率 '
+        f'{acc:.4f} vs 字符链路 0.3514 · 语义上界对照</div></div>'
+    )
+
+    if not (qid and qid in LLM_BY_QID):
+        return (f'<div style="{CARD}padding:12px 14px;">{header}'
+                '<div style="font-size:13px;color:#64748b;margin-top:6px;">'
+                '当前为自定义输入，无预计算单题对照，仅展示全局统计。</div></div>')
+
+    rec = LLM_BY_QID[qid]
+    llm_pred = rec.get("pred")
+    gold = rec.get("gold")
+    llm_ok = bool(rec.get("correct"))
+    sys_abstain = bool(res.get("abstain"))
+    sys_sel = res.get("selected_option")
+    sys_ok = (not sys_abstain) and (sys_sel == gold)
+
+    def badge(ok):
+        bg = "#dcfce7" if ok else "#fee2e2"
+        fg = "#15803d" if ok else "#b91c1c"
+        bd = "#86efac" if ok else "#fca5a5"
+        mark = "✓" if ok else "✗"
+        return (f'<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;'
+                f'background:{bg};color:{fg};border:1px solid {bd};font-size:12px;font-weight:700;">{mark}</span>')
+
+    llm_cell = f'选项 {llm_pred if llm_pred else "—"}' + badge(llm_ok)
+    sys_cell = ("拒答" if sys_abstain else f"选项 {sys_sel}") + badge(sys_ok)
+
+    body = (
+        '<div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;">'
+        f'<div style="flex:1;min-width:150px;padding:10px 12px;border-radius:10px;background:#f8fafc;'
+        f'border:1px solid #e2e8f0;"><div style="font-size:12px;color:#64748b;">LLM 判题</div>'
+        f'<div style="font-size:16px;font-weight:700;margin-top:3px;color:#0f172a;">{llm_cell}</div></div>'
+        f'<div style="flex:1;min-width:150px;padding:10px 12px;border-radius:10px;background:#f8fafc;'
+        f'border:1px solid #e2e8f0;"><div style="font-size:12px;color:#64748b;">本系统（字符链路）</div>'
+        f'<div style="font-size:16px;font-weight:700;margin-top:3px;color:#0f172a;">{sys_cell}</div></div>'
+        f'<div style="flex:1;min-width:110px;padding:10px 12px;border-radius:10px;background:#f8fafc;'
+        f'border:1px solid #e2e8f0;"><div style="font-size:12px;color:#64748b;">正确答案</div>'
+        f'<div style="font-size:16px;font-weight:700;margin-top:3px;color:#0f172a;">选项 {esc(gold)}</div></div>'
+        '</div>'
+    )
+    return f'<div style="{CARD}padding:12px 14px;">{header}{body}</div>'
+
+
 # ---------------- 主回调 ----------------
 def analyze(question, opt_a, opt_b, opt_c, opt_d):
     """执行完整链路，返回 9 个展示输出（顺序与 DISPLAY_OUTPUTS 一致）。"""
@@ -390,6 +467,7 @@ def analyze(question, opt_a, opt_b, opt_c, opt_d):
         render_citations(res),
         render_risk(res),
         render_timing(res),
+        render_llm_compare(res),
     )
 
 
@@ -417,43 +495,41 @@ def build_demo():
         init_q, init_opts = "", ["", "", "", ""]
 
     hero = (
-        '<div style="padding:18px 22px;border-radius:14px;background:linear-gradient(120deg,#0f172a,#1e3a8a);'
-        'color:#f8fafc;margin-bottom:6px;">'
-        '<div style="font-size:24px;font-weight:800;letter-spacing:0.5px;color:#f8fafc !important;">面向低资源语言的轻量检索增强推理系统</div>'
-        '<div style="font-size:14px;color:#cbd5e1;margin-top:4px;">Belebele 阿萨姆语（asm_Beng）四选一问答 · 单页完整闭环 DEMO</div>'
+        '<div style="padding:18px 24px;border-radius:16px;'
+        'background:linear-gradient(120deg,#0f172a 0%,#1e3a8a 60%,#312e81 100%);'
+        'color:#f8fafc;margin-bottom:16px;box-shadow:0 6px 20px rgba(15,23,42,.22);">'
+        '<div style="font-size:23px;font-weight:800;letter-spacing:.5px;color:#f8fafc !important;">'
+        '面向低资源语言的轻量检索增强推理系统</div>'
+        '<div style="font-size:13px;color:#cbd5e1;margin-top:5px;">'
+        'Belebele 阿萨姆语（asm_Beng）四选一问答 · 检索 → A* 路径 → 校准 → 决策 · 单页闭环</div>'
         '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">'
         + "".join(
-            f'<span style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.12);'
-            f'border:1px solid rgba(255,255,255,0.25);font-size:12.5px;color:#e2e8f0 !important;">{esc(x)}</span>'
+            f'<span style="padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.12);'
+            f'border:1px solid rgba(255,255,255,.28);font-size:12.5px;color:#e2e8f0 !important;">{esc(x)}</span>'
             for x in [
-                "Char-TFIDF 检索", "轻量 A* 路径搜索（非 LLM 启发式）",
-                "小样本逻辑回归校准", "阈值拒答与证据引用",
-                "纯 CPU", "零 API", "零 LLM", "零 GPU",
+                "Char-TFIDF 检索", "轻量 A* 路径搜索", "小样本逻辑回归校准",
+                "阈值拒答 + 证据引用", "纯 CPU · 零 API · 零 LLM",
             ]
         )
         + "</div></div>"
     )
 
-    guide = (
-        f'<div style="{CARD}padding:14px 16px;">'
-        '<div style="font-size:14px;font-weight:700;color:#0f172a;">演示看点（预置样例，切换即自动运行）</div>'
-        '<div style="font-size:12.5px;color:#475569;margin-top:6px;">'
-        + "<br>".join(
-            f'<b>{esc(label.split("｜")[0])}</b>：{esc(label.split("｜")[1])}<br>'
-            f'<span style="color:#64748b;">{esc(hint)}</span>'
-            for label, _qid, hint in SAMPLES
-        )
-        + "</div>"
-        '<div style="font-size:12px;color:#64748b;margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px;">'
-        "页面自上而下即完整闭环：输入 → 检索 → A* 路径 → 校准与决策 → 引用与风险。"
-        "</div></div>"
+    result_header = (
+        '<div style="margin:0 0 10px 0;padding:9px 14px;border-radius:10px;'
+        'background:linear-gradient(120deg,#0f172a,#1e3a8a);color:#f8fafc;">'
+        '<div style="font-size:12px;font-weight:800;letter-spacing:1.5px;">核心结论 · RESULT</div>'
+        '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">答案 / 拒答 · 校准置信度 vs 阈值 · 分阶段耗时</div>'
+        '</div>'
     )
 
     with gr.Blocks(title="低资源语言轻量检索增强推理系统 DEMO") as demo:
         gr.HTML(hero)
+        gr.HTML('<style>.run-row{justify-content:flex-end !important;gap:8px;}</style>')
+
+        # 顶部：输入区（左）+ 核心结论（右，结果优先）
         with gr.Row(equal_height=False):
             with gr.Column(scale=7):
-                gr.HTML(section_title("1", "输入区", "预置 3 个典型 test 样例（切换自动运行）；也可手动编辑问题与选项后点击「开始分析」"))
+                gr.HTML(section_title("1", "输入区", "切换预置样例自动运行；或手动编辑后点击「开始分析」"))
                 sample_dd = gr.Dropdown(
                     choices=[(label, qid) for label, qid, _ in SAMPLES],
                     value=SAMPLES[0][1],
@@ -465,46 +541,36 @@ def build_demo():
                 with gr.Row():
                     c_box = gr.Textbox(label="选项 C", lines=2, value=init_opts[2])
                     d_box = gr.Textbox(label="选项 D", lines=2, value=init_opts[3])
-                run_btn = gr.Button("开始分析（重新运行当前输入）", variant="primary")
+                with gr.Row(elem_classes=["run-row"]):
+                    run_btn = gr.Button("开始分析（重新运行当前输入）", variant="primary")
             with gr.Column(scale=5):
-                gr.HTML(guide)
-
-        gr.HTML(section_title(
-            "2", "检索结果区 · Char-TFIDF top-k",
-            "passage ID / 检索分 / 片段文本；黄色高亮为 A* 选中路径上的证据句，绿色左边框表示进入选中路径"))
-        retrieval_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示检索结果。</div>')
-
-        gr.HTML(section_title(
-            "3", "A* 路径搜索区",
-            "简化路径树 + 路径节点表（深度、动作、passage ID、启发式 f、证据句），并显示路径长度与扩展节点数"))
-        path_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示路径。</div>')
-        path_df = gr.Dataframe(headers=PATH_COLS, value=pd.DataFrame(columns=PATH_COLS),
-                               interactive=False, wrap=True,
-                               column_widths=["7%", "6%", "8%", "18%", "12%", "10%", "39%"])
-
-        gr.HTML(section_title(
-            "4", "校准与决策区",
-            "原始选项分数 / 原始置信度 → 逻辑回归校准置信度 → 与拒答阈值比较 → 最终决定（选项或拒答）"))
-        with gr.Row(equal_height=False):
-            with gr.Column(scale=5):
+                gr.HTML(result_header)
                 decision_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示最终决定。</div>')
-            with gr.Column(scale=7):
-                calibration_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示校准信息。</div>')
-        with gr.Accordion("查看 9 维校准特征明细（不泄漏标签）", open=False):
-            features_df = gr.Dataframe(headers=FEAT_COLS, value=pd.DataFrame(columns=FEAT_COLS),
+                llm_compare_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示 LLM 对照。</div>')
+                timing_md = gr.Markdown("")
+
+        # 详情分区：Tab 折叠，减少纵向滚动
+        with gr.Tabs():
+            with gr.Tab("① 检索证据"):
+                retrieval_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示检索结果。</div>')
+            with gr.Tab("② A* 路径"):
+                path_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示路径。</div>')
+                path_df = gr.Dataframe(headers=PATH_COLS, value=pd.DataFrame(columns=PATH_COLS),
                                        interactive=False, wrap=True,
-                                       column_widths=["60%", "40%"])
+                                       column_widths=["7%", "6%", "8%", "18%", "12%", "10%", "39%"])
+            with gr.Tab("③ 校准与决策"):
+                calibration_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示校准信息。</div>')
+                with gr.Accordion("查看 9 维校准特征明细（不泄漏标签）", open=False):
+                    features_df = gr.Dataframe(headers=FEAT_COLS, value=pd.DataFrame(columns=FEAT_COLS),
+                                               interactive=False, wrap=True,
+                                               column_widths=["60%", "40%"])
+            with gr.Tab("④ 引用与风险"):
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=7):
+                        citations_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示引用。</div>')
+                    with gr.Column(scale=5):
+                        risk_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示风险标记。</div>')
 
-        gr.HTML(section_title(
-            "5", "引用与风险区",
-            "最终引用的 evidence IDs / 证据句，以及冲突、低证据、接近阈值、检索歧义等风险标记"))
-        with gr.Row(equal_height=False):
-            with gr.Column(scale=7):
-                citations_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示引用。</div>')
-            with gr.Column(scale=5):
-                risk_html = gr.HTML(f'<div style="{CARD}color:#64748b;">载入示例后自动显示风险标记。</div>')
-
-        timing_md = gr.Markdown("")
         gr.HTML(
             '<div style="font-size:12px;color:#64748b;margin:14px 0 4px 0;border-top:1px solid #e2e8f0;padding-top:8px;">'
             "说明：本页仅调用本地 CPU 推理链路（无任何 LLM/API）；校准器在 dev_calib(101 题) 上拟合，"
@@ -514,6 +580,7 @@ def build_demo():
         display_outputs = [
             decision_html, retrieval_html, path_html, path_df,
             calibration_html, features_df, citations_html, risk_html, timing_md,
+            llm_compare_html,
         ]
         input_outputs = [q_box, a_box, b_box, c_box, d_box]
 

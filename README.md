@@ -89,11 +89,12 @@ python frontend/app.py
 - **探索性原型（附录/未来工作，未切换主系统）**：用 train 534 题训练选项级逻辑回归/GBDT 打分器（17 维字符/IDF/句级/数值/长度特征，仅在 dev 验证，未触碰 test）。最佳逻辑回归 dev=0.3481，与现有 A* 在 dev 上的 0.3481 持平，远低于预设切换门槛 0.45；GBDT 过拟合（train 0.985 / dev 0.309）。结论：保留现有主系统，将该原型作为“学习型选项打分器收益有限”的探索性发现。见 `results/proto_ranker_dev.json`。
 - **E6（效率统计与 DEMO）**：test 185 题冷启动平均 29.87 ms/题（中位 29.85、P95 39.04，吞吐约 33.5 题/秒）；分阶段：检索 1.75 ms、A* 27.53 ms、特征 0.031 ms、校准 0.470 ms、决策 0.003 ms；平均路径长 1.82、扩展节点 59.0。二次相同输入缓存命中 185/185、热缓存中位 0.075 ms（约 398 倍加速）；同问题不同选项时检索缓存 20/20 命中；健壮性检查 6/6 通过；系统加载（建索引+校准+选阈值）约 6.0 s。Gradio 前端见 `frontend/app.py`，结果见 `results/e6_efficiency.json`。
 - **E7（可选鲁棒性小测，test 185 题，校准器/阈值不变）**：clean 错误率 0.3838、拒答率 0.3838、SelAcc 0.3772；正确段落挤出 top-k（gold_out，137 题证据被改）拒答率升至 0.5514、错误率降至 0.2973、强制准确率 0.3514→0.2595；非证据段落替换 top-1（wrong_top1，94 题被改）拒答率 0.6703、错误率 0.2162；对抗性错误证据注入（adversarial，185 题）错误率飙升至 0.7946、拒答率仅 0.0811（非否定题错误率 0.9265，否定题 0.4286）。误拒率（扰动后拒答且 clean 曾答对）：gold_out 0.3721、wrong_top1 0.4884、adversarial 0.0000。结果见 `results/e7_robustness.json`。
-- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`、`results/e5_review.json`、`results/e6_efficiency.json`、`results/e7_robustness.json`。
+- **E8（LLM 零样本判题对照，deepseek-flash，test 185 题，仅作能力上界、不进入主系统）**：输入 Char-TFIDF top-5 证据 + 四选项，temperature=0，JSON 解析率 100%（185/185）。准确率 0.7946（147/185），否定题 0.8163、肯定题 0.7868，为字符链路 0.3514 的 2.26 倍（+44.3 个百分点）；对比字符匹配 Oracle 上界 0.3189，验证主瓶颈在选项—证据语义匹配。单题约 3.1 s，累计 API 成本约 ¥1.34。结果见 `results/e8_llm_judge.json`。
+- 详见 `results/e0_oracle.json`、`results/e1_retrieval.json`、`results/e2_main.json`、`results/e3_ablation.json`、`results/e4_calibration.json`、`results/e5_review.json`、`results/e6_efficiency.json`、`results/e7_robustness.json`、`results/e8_llm_judge.json`。
 
 ## 说明
 
-- 主实验纯 CPU、零 API、零 LLM；检索/路径/校准为毫秒至秒级。
+- 主实验纯 CPU、零 API、零 LLM；检索/路径/校准为毫秒至秒级（E8 为可选的 LLM 上界对照，仅用 API、不进入主系统）。
 - 固定同一数据划分、同一 top-k、同一随机种子（见 `configs/base.yaml`）。
 - 英语平行版仅用于 50 题人工错误审查，不进入主系统推理。
 - `prompts/optional/` 为可选扩展（默认不启用），不进入主实验。
