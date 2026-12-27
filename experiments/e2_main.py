@@ -339,7 +339,7 @@ def main():
         for name, recs in system_records.items()
     }
 
-    # 特征与校准参数（便于论文/复现）
+    # 特征与校准参数（便于复现与结果分析）
     coefs = {}
     if getattr(calibrator, "_constant", None) is None:
         coefs = {f: round(float(w), 4) for f, w in zip(FEATURE_FIELDS, calibrator.model.coef_[0])}
